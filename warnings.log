@@ -1,4 +1,4 @@
-# Warnings — 2026-11-05 16:16
+# Warnings — 2026-11-15 15:26
 # Unmapped values + plausibility checks
 
 plausibility:bev_monthly:2019-04: ASTRA=1,050 vs auto.swiss=1,122 (diff=6.4%)
