@@ -1,13 +1,13 @@
 {
   "year": 2026,
-  "data_date": "2026-11-16",
-  "complete_months": 10,
-  "partial_month": 11,
-  "partial_month_fraction": 0.533,
-  "capture_ratio": 0.62,
-  "effective_fraction": 0.33,
-  "ytd_actual": 200460,
-  "ytd_prorated": 215844,
+  "data_date": "2026-12-01",
+  "complete_months": 11,
+  "partial_month": null,
+  "partial_month_fraction": null,
+  "capture_ratio": 0.0,
+  "effective_fraction": null,
+  "ytd_actual": 213409,
+  "ytd_prorated": 213409,
   "reference_years": [
     2016,
     2017,
@@ -22,12 +22,12 @@
     2020,
     2021
   ],
-  "mean_factor": 1.19,
+  "mean_factor": 1.12,
   "std_factor": 0.01,
-  "projection": 239222,
-  "projection_low": 234444,
-  "projection_high": 244001,
-  "cv_pct": 1.0,
+  "projection": 238608,
+  "projection_low": 234788,
+  "projection_high": 242427,
+  "cv_pct": 0.8,
   "band": "2sigma",
-  "method": "pro_rated_with_lag_correction"
+  "method": "complete_months_only"
 }
