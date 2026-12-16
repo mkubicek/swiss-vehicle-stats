@@ -364,8 +364,7 @@ brand_group:
 
   # Other Chinese parent groups (owner_country == China). SMART stays under
   # Mercedes-Benz above — it is a 50/50 Geely–Mercedes JV, and the global
-  # corporate view keeps it with Mercedes; the Geely callout on
-  # chart_china_bev_share scopes it to Geely (see METHODOLOGY.md).
+  # corporate view keeps it with Mercedes. Ownership uses a separate JV bloc.
   LEAPMOTOR: Leapmotor
   LEAP MOTOR: Leapmotor
   XPENG: XPeng
@@ -397,26 +396,16 @@ brand_group:
 # Brand → country of the ultimate controlling shareholder of the parent group.
 #
 # This is a SECOND, orthogonal dimension to brand_origin (which is by heritage).
-# It exists for the Chinese-ownership story: brands like Volvo, Polestar, MG and
-# Smart carry European/British heritage (brand_origin unchanged) but are
-# China-owned. Classification is by brand ownership, NEVER by production location
-# (Dacia Spring, Tesla Shanghai, pre-2025 BMW iX3 are China-*made*, not China-
-# *owned*, and stay with their owner's country). See METHODOLOGY.md > Ownership
-# Classification for the bloc definitions and footnoted edge cases.
-#
-# The China-owned bloc = origin==China OR owner_country==China, so heritage-
-# Chinese brands are covered even without an explicit entry here; the entries
-# that MATTER are the non-China-heritage brands controlled from China.
-# validate.py warns (owner_country:<brand>:<count>) for any brand contributing
-# ≥20 BEV registrations in the trailing 12 months without an entry here, so new
-# entrants surface for classification.
+# Current ownership is applied consistently to the full time series.
+brand_joint_venture:
+  SMART: [Mercedes-Benz, Geely]
+
 brand_owner_country:
   # --- China-owned, non-Chinese heritage (the "European badges" set) ---
   VOLVO: China            # Geely Holding
   VOLVO-T: China
   POLESTAR: China         # Geely Holding (Nasdaq listing ≠ controlling ownership)
   LOTUS: China            # Geely Holding
-  SMART: China            # 50/50 Geely–Mercedes JV, production in Xi'an
   MG: China               # SAIC
   MAXUS: China            # SAIC
   # --- China-owned, Chinese heritage ---
@@ -526,7 +515,7 @@ country_continent:
 # Fuel type normalization
 # NOTE: ASTRA data uses spaces around "/" (e.g. "Benzin / Elektrisch")
 # _petrol_hybrid / _diesel_hybrid are intermediate values resolved at runtime
-# into PHEV vs HEV using Hybridcode (2022+) or CO2 fallback (pre-2022).
+# into plug-in, non-plug-in and unresolved hybrids in scripts/hybrids.py.
 fuel_types:
   Benzin: Petrol
   Diesel: Diesel
@@ -558,14 +547,6 @@ drive_types:
   Hinterrad: RWD
   "Geländegängig": AWD
   Raupenantrieb: Other
-
-# Plate color → usage type
-plate_usage:
-  Weiss: Private
-  Blau: Commercial
-  "Grün": Agricultural
-  Schwarz: Military
-  Braun: Temporary
 
 # Color translation (German → English)
 colors:
@@ -956,6 +937,10 @@ model_segments:
   # --- Chinese BEV nameplates (keeps them out of "Other" and lets
   #     model_mapping_warnings watch new Chinese entrants). ---
   BYD SEAL: Compact Executive
+  BYD Atto 2: Compact SUV
+  BYD Seal U: Mid-size SUV
+  BYD Seal 6: Mid-size
+  BYD Dolphin Surf: City / Supermini
   BYD Atto 3: Compact SUV
   BYD SEALION: Mid-size SUV
   BYD DOLPHIN: Compact
@@ -967,6 +952,11 @@ model_segments:
   MG HS: Compact SUV
   MG MARVEL: Mid-size SUV
   MG CYBERSTER: Sports / GT
+  SMART FORTWO: City / Supermini
+  SMART FORFOUR: City / Supermini
+  AUDI A6 E-TRON: Executive
+  Mercedes-Benz Sprinter: Van
+  Mercedes-Benz Vito: Van
   SMART 1: Compact SUV
   SMART 3: Compact SUV
   SMART 5: Mid-size SUV
@@ -1010,3 +1000,58 @@ model_mapping_warnings:
     - LEAPMOTOR
     - XPENG
     - ZEEKR
+
+# Inference proxies, used after explicit codes and positive electric use.
+phev_co2_cutoff: {NEFZ: 50, WLTP: 80}
+plug_in_name_patterns:
+  - 'PHEV|PLUG|E-?HYB|GTE\b|4XE|TFSI ?E\b|XDRIVE ?\d\dE\b'
+  - '\b\d{2,3}X?E\b|\b\d{3} D?E\b|\bT[5-8] ?(?:TE|TWIN|AWD ?RECH|RECH)'
+  - 'RECHARGE|\bP\d{3}E\b|450H\+|E-?POWER ?PLUS|\bIV\b'
+
+# First match on the upper-case model with whitespace removed.
+model_splits:
+  BYD:
+    ^ATTO2: BYD Atto 2
+    ^SEALU: BYD Seal U
+    ^SEAL6: BYD Seal 6
+    ^SEALDOLPHIN: BYD Seal Dolphin G
+    ^DOLPHINSURF: BYD Dolphin Surf
+  HYUNDAI:
+    ^IONIQ([0-9]): Hyundai Ioniq \1
+  FORD:
+    ^TOURNEOC[UOA]S?T?OM: Ford Tourneo Custom
+    ^TOURNEOCON: Ford Tourneo Connect
+    ^TOURNEOCOUR: Ford Tourneo Courier
+    ^TRANSITC[UOA]S?T?OM: Ford Transit Custom
+    ^MUSTANGMACH: Ford Mustang Mach-E
+  TOYOTA:
+    ^PROACECITY: Toyota Proace City
+    ^AYGOX: Toyota Aygo X
+  CITROEN:
+    ^C3AIRC: Citroen C3 Aircross
+    ^C3PICASSO: Citroen C3 Picasso
+    ^C4(PICASSO|SPACETOURER): Citroen C4 Picasso
+    ^C4CACTUS: Citroen C4 Cactus
+    ^C4AIRCROSS: Citroen C4 Aircross
+    ^C4X: Citroen C4 X
+    ^C5AIRC: Citroen C5 Aircross
+    ^C5X: Citroen C5 X
+    ^E-C3AIRC: Citroen e-C3 Aircross
+  VW:
+    ^ID\.?(?:CROSS): VW ID. Cross
+    ^GOLFSPORTSV: VW Golf Sportsvan
+    ^T6MULTIV: VW MULTIVAN
+    ^T6CAL: VW CALIFORNIA
+    ^T6CARAVELLE: VW CARAVELLE
+  AUDI:
+    ^(A|S)6.*E-?TRON: Audi A6 e-tron
+  RENAULT:
+    ^MEGANEE-?TECH: Renault Megane E-Tech
+    ^SCENICE-?TECH: Renault Scenic E-Tech
+  MERCEDES-BENZ:
+    ^(AMG)?EQSSUV: Mercedes-Benz EQS SUV
+    ^(AMG)?EQESUV: Mercedes-Benz EQE SUV
+    ^[2-5]\d\d: Mercedes-Benz Sprinter
+    ^1\d\d: Mercedes-Benz Vito
+  OPEL:
+    ^ZAFIRALIFE: Opel Zafira Life

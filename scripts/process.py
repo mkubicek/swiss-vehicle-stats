@@ -6,9 +6,12 @@ for classification. Unknown values go to "Other" bucket.
 """
 
 import json
+import tempfile
+from metrics import MEASURES, settled_month
 import re
 import yaml
 import pandas as pd
+from hybrids import HYBRIDS, approval_votes, evidence, resolve_hybrids
 from pathlib import Path
 from datetime import datetime
 
@@ -20,7 +23,7 @@ WARNINGS_FILE = ROOT / "warnings.log"
 
 # Columns we need (by name — position varies across years)
 USE_COLS = [
-    "Fahrzeugart",
+    "Fahrzeugart", "Fahrzeugart_Code", "Gesamtgewicht", "El-Verbrauch", "Typengenehmigungs-Nr",
     "Marke",
     "Typ1",
     "Treibstoff",
@@ -29,29 +32,19 @@ USE_COLS = [
     "CO2_WLTP",             # CO2 g/km WLTP (2022 only, underscore)
     "CO2-WLTP",             # CO2 g/km WLTP (2023+, dash)
     "Farbe",
-    "Schildfarbe",
     "Antrieb",
     "Erstinverkehrsetzung_Jahr",
     "Erstinverkehrsetzung_Monat",
     "Erstinverkehrsetzung_Kanton",
 ]
 
-# Fuel types that count as EV (plug-in vehicles only; excludes non-plug-in HEV)
-EV_FUELS = {"BEV", "PHEV", "Diesel PHEV", "Hydrogen"}
-BEV_FUELS = {"BEV"}
-
-# CO2 threshold for PHEV classification when Hybridcode is unavailable
-CO2_PHEV_THRESHOLD = 50  # g/km — EU regulation: PHEV < 50 g/km
+BEV_FUELS = MEASURES["bev"]
 
 # Market-entry threshold for the brand entry markers on chart_china_powertrain_mix.
-# A single grey/direct import (Known Limitation #3) can put one BEV on the road
+# A single grey/direct import can put one BEV on the road
 # years before a brand's commercial launch; requiring ≥5 in a month (and non-zero
 # follow-through) filters those one-offs. Documented in METHODOLOGY.md.
 ENTRY_MIN_MONTHLY = 5
-
-# Intermediate fuel types from mappings.yaml that need runtime resolution
-_HYBRID_INTERMEDIATES = {"_petrol_hybrid", "_diesel_hybrid"}
-
 
 def load_mappings() -> dict:
     with open(MAPPINGS_FILE) as f:
@@ -290,14 +283,6 @@ def safe_map(value, mapping: dict, default: str = "Other") -> str:
     return default
 
 
-# --- Ownership classification (owner_country dimension) -------------------
-# Two orthogonal blocs for the Chinese-BEV charts (see METHODOLOGY.md):
-#   China-branded = brand_origin == China          (heritage)
-#   China-owned   = owner_country == China OR brand_origin == China (ownership)
-# The union guarantees China-branded ⊆ China-owned, so the share lines never
-# cross. Classification is data-driven from mappings.yaml — no logic here beyond
-# reading the two maps.
-
 def resolve_origin(brand, mappings: dict) -> str:
     """Brand heritage country (or 'Other' if unmapped)."""
     return safe_map(brand, mappings.get("brand_origin", {}))
@@ -317,12 +302,11 @@ def is_china_branded(brand, mappings: dict) -> bool:
 
 
 def is_china_owned(brand, mappings: dict) -> bool:
-    """True when the brand is ultimately controlled from China. Union of the
-    explicit owner_country and the heritage-China set, so any Chinese-heritage
-    brand counts as China-owned even without an explicit owner_country entry."""
-    return owner_country_or_none(brand, mappings) == "China" or is_china_branded(brand, mappings)
+    return (str(brand).strip().upper() not in mappings.get("brand_joint_venture", {})
+            and owner_country_or_none(brand, mappings) == "China")
 
 
+BLOC_CHINA_JV = "Joint venture"
 # Manufacturer blocs for the bloc strip inside chart_china_bev_share. The
 # partition is mutually exclusive and exhaustive: every brand resolves to
 # exactly one bloc, and any brand without a mapped origin falls through to
@@ -335,22 +319,13 @@ BLOC_KOREAN = "Korean"
 BLOC_JAPANESE = "Japanese"
 BLOC_OTHER = "Other"
 BLOC_ORDER = [BLOC_TESLA, BLOC_VW, BLOC_EU_LEGACY, BLOC_KOREAN, BLOC_JAPANESE,
-              BLOC_OTHER, BLOC_CHINA_OWNED]
+              BLOC_OTHER, BLOC_CHINA_JV, BLOC_CHINA_OWNED]
 
 
 def bloc(brand, mappings: dict) -> str:
-    """Resolve a brand to exactly one manufacturer bloc (see BLOC_ORDER).
-
-    Resolution order (first match wins), so the partition is deterministic and
-    the China-owned bloc absorbs Volvo/Polestar/Smart/MG before the European
-    fallthrough can claim them (consistent with the owner_country dimension):
-      1. China-owned  (owner_country == China OR origin == China)
-      2. Tesla
-      3. Volkswagen Group  (brand_group)
-      4. Korean / Japanese  (brand_origin)
-      5. European legacy  (any remaining Europe-origin brand)
-      6. Other
-    """
+    """Each manufacturer appears in exactly one bloc."""
+    if str(brand).strip().upper() in mappings.get("brand_joint_venture", {}):
+        return BLOC_CHINA_JV
     if is_china_owned(brand, mappings):
         return BLOC_CHINA_OWNED
     if str(brand).strip().upper() == "TESLA":
@@ -405,7 +380,32 @@ def detect_separator(filepath: Path) -> str:
     return "\t" if "\t" in header else ","
 
 
-def process_file(filepath: Path, mappings: dict, warnings: set) -> dict:
+CANTON_CODES = set("AG AI AR BE BL BS FR GE GL GR JU LU NE NW OW SG SH SO SZ TG TI UR VD VS ZG ZH FL M A P BA".split())
+YEAR = "Erstinverkehrsetzung_Jahr"
+MONTH = "Erstinverkehrsetzung_Monat"
+
+
+def settled_rows(df, cutoff):
+    return df.loc[df[YEAR] * 12 + df[MONTH] <= cutoff.year * 12 + cutoff.month].copy()
+
+
+def passenger_mask(df, name, warnings):
+    desc = "Fahrzeugart"
+    code = "Fahrzeugart_Code"
+    if code not in df and desc not in df:
+        raise ValueError(f"{name}: missing vehicle type")
+    if desc in df:
+        by_name = df[desc].str.strip().str.casefold().eq("personenwagen")
+    keep = df[code].str.strip().str.zfill(3).eq("001") if code in df else by_name
+    if warnings is not None:
+        conflicts = (keep != by_name).sum() if desc in df else 0
+        print(f"    Personenwagen: {keep.sum():,} kept, {(~keep).sum():,} excluded, {conflicts} conflicts")
+        if conflicts:
+            warnings.add(f"plausibility:vehicle_type_conflict:{name}:{conflicts}")
+    return keep
+
+
+def process_file(filepath: Path, mappings: dict, warnings: set, *, votes=None, cutoff=None) -> dict:
     """Process a single NEUZU file. Returns aggregation dicts."""
     sep = detect_separator(filepath)
     print(f"  Processing: {filepath.name}")
@@ -451,38 +451,23 @@ def process_file(filepath: Path, mappings: dict, warnings: set) -> dict:
     if col_renames:
         print(f"    Fixed column typos: {col_renames}")
 
-    # Load full file with dtype optimization
-    _int_cols = {"Erstinverkehrsetzung_Jahr", "Erstinverkehrsetzung_Monat"}
-    _str_cols = {"Hybridcode", "CO2", "CO2_WLTP", "CO2-WLTP"}  # convert later
-    dtype_map = {}
-    for c in load_cols:
-        canonical = col_renames.get(c, c)
-        if canonical in _int_cols:
-            dtype_map[c] = "Int16"
-        elif canonical in _str_cols:
-            dtype_map[c] = "object"
-        else:
-            dtype_map[c] = "category"
-
-    try:
-        df = pd.read_csv(
-            filepath, sep=sep, usecols=load_cols, dtype=dtype_map,
-            encoding="utf-8", on_bad_lines="skip",
-        )
-        # Apply column renames
-        if col_renames:
-            df = df.rename(columns=col_renames)
-    except Exception as e:
-        print(f"    ERROR: {e}")
-        return {}
-
-    # Filter to Personenwagen
-    if "Fahrzeugart" in df.columns:
-        df = df[df["Fahrzeugart"].astype(str).str.contains("Personenwagen", case=False, na=False)]
-
-    print(f"    Personenwagen: {len(df):,}")
+    df = pd.read_csv(filepath, sep=sep, usecols=load_cols, dtype=str,
+                     keep_default_na=False, quoting=3).rename(columns=col_renames)
+    selected = passenger_mask(df, filepath.name, warnings)
+    df = df.loc[selected].copy()
     if df.empty:
         return {}
+    for col in ("Erstinverkehrsetzung_Jahr", "Erstinverkehrsetzung_Monat"):
+        if col in df:
+            df[col] = pd.to_numeric(df[col], errors="raise").astype("Int64")
+    if cutoff is not None:
+        df = settled_rows(df, cutoff)
+        if df.empty:
+            return {}
+    if "Gesamtgewicht" in df:
+        heavy = pd.to_numeric(df["Gesamtgewicht"], errors="coerce").gt(3500).sum()
+        if heavy:
+            warnings.add(f"plausibility:over_3500kg:{filepath.name}:{heavy}")
 
     agg = {}
     m = mappings
@@ -497,56 +482,23 @@ def process_file(filepath: Path, mappings: dict, warnings: set) -> dict:
 
     # Fuel type
     if "Treibstoff" in df.columns:
-        df["_fuel"] = df["Treibstoff"].apply(lambda x: safe_map(x, m.get("fuel_types", {})))
+        df["Treibstoff"] = df.Treibstoff.str.strip()
+        df["_fuel"] = df.Treibstoff.map(m.get("fuel_types", {})).fillna("Other")
         for v in df["Treibstoff"].dropna().unique():
             if safe_map(v, m.get("fuel_types", {})) == "Other" and str(v).strip():
                 warnings.add(f"fuel:{v}")
 
-        # Resolve _petrol_hybrid / _diesel_hybrid into PHEV vs HEV
-        # using Hybridcode (2022+) with CO2 fallback (pre-2022)
-        is_hyb = df["_fuel"].isin(_HYBRID_INTERMEDIATES)
-        if is_hyb.any():
-            # Unify CO2 columns (different names across years)
-            co2 = pd.Series(float("nan"), index=df.index, dtype="float32")
-            for col in ["CO2-WLTP", "CO2_WLTP", "CO2"]:
-                if col in df.columns:
-                    co2 = co2.fillna(pd.to_numeric(df[col], errors="coerce"))
-
-            hc = df["Hybridcode"].fillna("").astype(str).str.strip() if "Hybridcode" in df.columns else pd.Series("", index=df.index)
-
-            is_ovc = is_hyb & (hc == "OVC-HEV")
-            is_novc = is_hyb & hc.isin(["NOVC-HEV", "NOVC-FCHV"])
-            has_hc = is_ovc | is_novc
-            is_co2_low = is_hyb & ~has_hc & co2.notna() & (co2 > 0) & (co2 <= CO2_PHEV_THRESHOLD)
-            is_co2_high = is_hyb & ~has_hc & co2.notna() & (co2 > CO2_PHEV_THRESHOLD)
-            no_data = is_hyb & ~has_hc & ~is_co2_low & ~is_co2_high
-
-            is_pet = df["_fuel"] == "_petrol_hybrid"
-
-            # Assign PHEV
-            df.loc[is_ovc & is_pet, "_fuel"] = "PHEV"
-            df.loc[is_ovc & ~is_pet, "_fuel"] = "Diesel PHEV"
-            df.loc[is_co2_low & is_pet, "_fuel"] = "PHEV"
-            df.loc[is_co2_low & ~is_pet, "_fuel"] = "Diesel PHEV"
-
-            # Assign HEV (non-plug-in)
-            df.loc[is_novc & is_pet, "_fuel"] = "Hybrid (Petrol)"
-            df.loc[is_novc & ~is_pet, "_fuel"] = "Hybrid (Diesel)"
-            df.loc[is_co2_high & is_pet, "_fuel"] = "Hybrid (Petrol)"
-            df.loc[is_co2_high & ~is_pet, "_fuel"] = "Hybrid (Diesel)"
-            df.loc[no_data & is_pet, "_fuel"] = "Hybrid (Petrol)"
-            df.loc[no_data & ~is_pet, "_fuel"] = "Hybrid (Diesel)"
-
-            n_phev = (is_ovc | is_co2_low).sum()
-            n_hev = (is_novc | is_co2_high | no_data).sum()
-            print(f"    Hybrid split: {n_phev:,} PHEV + {n_hev:,} HEV (of {is_hyb.sum():,} hybrids)")
+        hybrid = df["_fuel"].isin(HYBRIDS)
+        if hybrid.any():
+            fuel, method = resolve_hybrids(df[hybrid], m, votes)
+            df.loc[hybrid, "_fuel"] = fuel
+            detail = df.loc[hybrid, ["_year", "_month", "_fuel"]].assign(method=method)
+            agg["hybrid_resolution"] = detail.groupby(list(detail)).size().reset_index(name="count")
+            print(f"    Hybrid evidence: {method.value_counts().to_dict()}")
 
     # Brand
     if "Marke" in df.columns:
         df["_brand"] = df["Marke"].astype(str).str.strip()
-        df["_origin"] = df["Marke"].apply(lambda x: safe_map(x, m.get("brand_origin", {})))
-        df["_group"] = df["Marke"].apply(lambda x: safe_map(x, m.get("brand_group", {})))
-        df["_continent"] = df["_origin"].apply(lambda x: safe_map(x, m.get("country_continent", {})))
         for v in df["Marke"].dropna().unique():
             if safe_map(v, m.get("brand_origin", {})) == "Other" and str(v).strip():
                 warnings.add(f"brand:{v}")
@@ -559,17 +511,26 @@ def process_file(filepath: Path, mappings: dict, warnings: set) -> dict:
             key=lambda kv: len(kv[0]),
             reverse=True,
         )
-        df["_model"] = [
-            normalize_model(b, t, overrides_sorted)
-            for b, t in zip(df["Marke"].astype(str), df["Typ1"].astype(str))
-        ]
-        # Collapse spelling/concatenation variants that the auto-rule splits
-        # ("SKODA OCTAVIAC" -> Skoda Octavia). model_overrides can't reach
-        # these because it matches the raw "Marke Typ1" by space-prefix, and
-        # ASTRA concatenates the suffix onto the model token with no space.
-        merges = {k.upper(): v for k, v in (m.get("model_merges", {}) or {}).items()}
-        if merges:
-            df["_model"] = df["_model"].map(lambda k: merges.get(str(k).upper(), k))
+        splits = {b: [(re.compile(pattern), label) for pattern, label in rules.items()]
+                  for b, rules in m.get("model_splits", {}).items()}
+        merges = {k.upper(): v for k, v in (m.get("model_merges") or {}).items()}
+
+        def model(pair):
+            brand, typ = pair
+            compact = "".join(typ.upper().split())
+            for pattern, label in splits.get(brand.upper(), ()):
+                match = pattern.match(compact)
+                if match:
+                    return match.expand(label)
+            key = normalize_model(brand, typ, overrides_sorted)
+            return merges.get(key.upper(), key)
+
+        pairs = list(zip(df["_brand"], df["Typ1"].str.strip()))
+        lookup = {key: model(key) for key in set(pairs)}
+        df["_model"] = [lookup[k] for k in pairs]
+        names = df[["_year", "_month", "_model", "_brand", "Typ1"]].copy()
+        names["Typ1"] = names.Typ1.str.strip().str.upper()
+        agg["names"] = names.groupby(list(names)).size().reset_index(name="count")
 
         # Segment (market class) — keyed on the canonical model, case-insensitive
         # so it composes with both UPPER auto-keys and proper-case merge labels.
@@ -602,10 +563,6 @@ def process_file(filepath: Path, mappings: dict, warnings: set) -> dict:
             if safe_map(v, m.get("colors", {})) == "Other" and str(v).strip():
                 warnings.add(f"color:{v}")
 
-    # Usage (plate color)
-    if "Schildfarbe" in df.columns:
-        df["_usage"] = df["Schildfarbe"].apply(lambda x: safe_map(x, m.get("plate_usage", {})))
-
     # Drive type (4x4)
     if "Antrieb" in df.columns:
         df["_drive"] = df["Antrieb"].apply(lambda x: safe_map(x, m.get("drive_types", {})))
@@ -614,9 +571,11 @@ def process_file(filepath: Path, mappings: dict, warnings: set) -> dict:
     if "Erstinverkehrsetzung_Kanton" in df.columns:
         df["_canton"] = df["Erstinverkehrsetzung_Kanton"].astype(str).str.strip()
 
+        for code in set(df["_canton"]) - CANTON_CODES:
+            warnings.add(f"canton:{code or 'missing'}")
+
     # EV flags (derived from fuel type)
     if "_fuel" in df.columns:
-        df["_is_ev"] = df["_fuel"].isin(EV_FUELS)
         df["_is_bev"] = df["_fuel"].isin(BEV_FUELS)
 
     # --- Aggregations ---
@@ -683,39 +642,15 @@ def process_file(filepath: Path, mappings: dict, warnings: set) -> dict:
                     .size().reset_index(name="bev_count")
                 )
 
-    # Totals (all rows, not just date-valid)
-    if "_fuel" in df.columns:
-        agg["fuel_totals"] = df["_fuel"].value_counts().reset_index()
-        agg["fuel_totals"].columns = ["fuel_type", "count"]
-
     if "_brand" in df.columns:
         agg["brand_totals"] = df["_brand"].value_counts().reset_index()
         agg["brand_totals"].columns = ["brand", "count"]
-
-    if "_origin" in df.columns:
-        agg["origin_totals"] = df["_origin"].value_counts().reset_index()
-        agg["origin_totals"].columns = ["country", "count"]
-
-    if "_continent" in df.columns:
-        agg["continent_totals"] = df["_continent"].value_counts().reset_index()
-        agg["continent_totals"].columns = ["continent", "count"]
-
-    if "_group" in df.columns:
-        agg["group_totals"] = df["_group"].value_counts().reset_index()
-        agg["group_totals"].columns = ["group", "count"]
 
     if "_color" in df.columns:
         agg["color_totals"] = df["_color"].value_counts().reset_index()
         agg["color_totals"].columns = ["color", "count"]
 
-    if "_usage" in df.columns:
-        agg["usage_totals"] = df["_usage"].value_counts().reset_index()
-        agg["usage_totals"].columns = ["usage", "count"]
-
     if "_drive" in df.columns:
-        agg["drive_totals"] = df["_drive"].value_counts().reset_index()
-        agg["drive_totals"].columns = ["drive", "count"]
-
         # Drive by month
         if not valid.empty:
             agg["drive_by_month"] = valid.groupby(["_year", "_month", "_drive"]).size().reset_index(name="count")
@@ -738,67 +673,92 @@ def merge_aggs(total: dict, new: dict) -> dict:
     return total
 
 
-def consolidate_and_save(agg: dict):
-    """Consolidate merged DataFrames and save to CSV."""
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+def consolidate_and_save(agg: dict, out=None, warnings=None):
+    out = out or OUT_DIR
+    out.mkdir(parents=True, exist_ok=True)
+    if "hybrid_resolution" in agg:
+        detail = agg["hybrid_resolution"].rename(columns={"_year":"year", "_month":"month", "_fuel":"fuel"})
+        print(detail.groupby(["year","method"])["count"].sum().unstack(fill_value=0))
+        detail.sort_values(["year", "month", "fuel", "method"]).to_csv(out / "hybrid_resolution.csv", index=False)
+    if "names" in agg:
+        names = agg["names"].rename(columns=lambda c: c.lstrip("_"))
+        names["period"] = names.year * 12 + names.month
+        last = names.period.max()
+        missing = names[names.model == ""].groupby(["year","month"])["count"].sum()
+        missing.rename("count").to_csv(out / "unnamed_by_month.csv")
+        names["token"] = names.Typ1.str.split().str[1].fillna("")
+        cols = ["brand", "model", "Typ1"]
+        for keys in (cols, ["brand", "model", "token"]):
+            names["first_" + keys[-1]] = names.groupby(keys).period.transform("min")
+        new = names[(names.first_Typ1 == last) & (names.first_token == last) & (names.token != "") & (names["count"] >= 20)]
+        if warnings is not None:
+            for r in new.itertuples():
+                warnings.add(f"model_name:{r.brand}:{r.Typ1}:{r.count}")
+        audit = names[names.period > last - 12].groupby(cols)["count"].sum()
+        audit.to_csv(out / "model_names_audit.csv")
 
     # Monthly totals — sum duplicates
     if "monthly_totals" in agg:
         df = agg["monthly_totals"].groupby(["_year", "_month"])["count"].sum().reset_index()
         df.columns = ["year", "month", "count"]
         df = df.sort_values(["year", "month"])
-        df.to_csv(OUT_DIR / "monthly_totals.csv", index=False)
+        df.to_csv(out / "monthly_totals.csv", index=False)
 
     # Fuel by month
     if "fuel_by_month" in agg:
         df = agg["fuel_by_month"].groupby(["_year", "_month", "_fuel"])["count"].sum().reset_index()
         df.columns = ["year", "month", "fuel_type", "count"]
         df = df.sort_values(["year", "month", "fuel_type"])
-        df.to_csv(OUT_DIR / "fuel_by_month.csv", index=False)
+        df.to_csv(out / "fuel_by_month.csv", index=False)
 
     # Brand by year
     if "brand_by_year" in agg:
         df = agg["brand_by_year"].groupby(["_year", "_brand"])["count"].sum().reset_index()
         df.columns = ["year", "brand", "count"]
         df = df.sort_values(["year", "brand"])
-        df.to_csv(OUT_DIR / "brand_by_year.csv", index=False)
+        df.to_csv(out / "brand_by_year.csv", index=False)
 
     # Simple totals — group and sum
-    for name in ["fuel_totals", "brand_totals", "origin_totals", "continent_totals",
-                  "group_totals", "color_totals", "usage_totals", "drive_totals"]:
+    for name in ["brand_totals", "color_totals"]:
         if name in agg:
             col = agg[name].columns[0]
             df = agg[name].groupby(col)["count"].sum().reset_index().sort_values("count", ascending=False)
-            df.to_csv(OUT_DIR / f"{name}.csv", index=False)
+            df.to_csv(out / f"{name}.csv", index=False)
 
     # Drive by month
     if "drive_by_month" in agg:
         df = agg["drive_by_month"].groupby(["_year", "_month", "_drive"])["count"].sum().reset_index()
         df.columns = ["year", "month", "drive", "count"]
         df = df.sort_values(["year", "month", "drive"])
-        df.to_csv(OUT_DIR / "drive_by_month.csv", index=False)
+        df.to_csv(out / "drive_by_month.csv", index=False)
 
     # Canton EV by month
     if "canton_ev_by_month" in agg:
         df = agg["canton_ev_by_month"].groupby(["_canton", "_year", "_month"])[["ev_count", "total_count"]].sum().reset_index()
         df.columns = ["canton", "year", "month", "ev_count", "total_count"]
+        df["bev_count"] = df["ev_count"]  # alias for one release
         df = df.sort_values(["canton", "year", "month"])
-        df.to_csv(OUT_DIR / "canton_ev_by_month.csv", index=False)
+        df.to_csv(out / "canton_ev_by_month.csv", index=False)
 
-    # Brand BEV by month
+    # Model counts and stable canonical IDs
     if "model_by_month" in agg:
         has_seg = "_segment" in agg["model_by_month"].columns
         keys = ["_year", "_month", "_model", "_brand"] + (["_segment"] if has_seg else [])
         df = agg["model_by_month"].groupby(keys)["count"].sum().reset_index()
         df.columns = ["year", "month", "model", "brand"] + (["segment"] if has_seg else []) + ["count"]
+        df["model_id"] = df.model.str.upper()
+        # Collapse case-only aliases onto one display label across all months.
+        labels = df.sort_values("model").drop_duplicates("model_id").set_index("model_id").model
+        df["model"] = df.model_id.map(labels)
+        df = df.groupby([c for c in df if c != "count"], as_index=False)["count"].sum()
         df = df.sort_values(["year", "month", "model"])
-        df.to_csv(OUT_DIR / "model_by_month.csv", index=False)
+        df.to_csv(out / "model_by_month.csv", index=False)
 
     if "brand_bev_by_month" in agg:
         df = agg["brand_bev_by_month"].groupby(["_year", "_month", "_brand"])["bev_count"].sum().reset_index()
         df.columns = ["year", "month", "brand", "bev_count"]
         df = df.sort_values(["year", "month", "brand"])
-        df.to_csv(OUT_DIR / "brand_bev_by_month.csv", index=False)
+        df.to_csv(out / "brand_bev_by_month.csv", index=False)
 
     # Brand powertrain by month (brand x month x fuel category)
     if "brand_powertrain_by_month" in agg:
@@ -806,25 +766,27 @@ def consolidate_and_save(agg: dict):
             ["_year", "_month", "_brand", "_fuel"])["count"].sum().reset_index()
         df.columns = ["year", "month", "brand", "powertrain", "count"]
         df = df.sort_values(["year", "month", "brand", "powertrain"])
-        df.to_csv(OUT_DIR / "brand_powertrain_by_month.csv", index=False)
+        df.to_csv(out / "brand_powertrain_by_month.csv", index=False)
 
     # Brand canton BEV (for LQ chart)
     if "brand_canton_bev" in agg:
         df = agg["brand_canton_bev"].groupby(["_canton", "_brand", "_year", "_month"])["bev_count"].sum().reset_index()
         df.columns = ["canton", "brand", "year", "month", "bev_count"]
         df = df.sort_values(["canton", "brand", "year", "month"])
-        df.to_csv(OUT_DIR / "brand_canton_bev.csv", index=False)
+        df.to_csv(out / "brand_canton_bev.csv", index=False)
 
     # Write metadata
     metadata = {}
     if "_datenstand" in agg:
         metadata["data_date"] = agg["_datenstand"]
+        metadata["settled_through"] = str(settled_month(agg["_datenstand"]))
+        metadata["methodology"] = "4.0"
     if metadata:
-        with open(OUT_DIR / "metadata.json", "w") as f:
+        with open(out / "metadata.json", "w") as f:
             json.dump(metadata, f, indent=2)
         print(f"  Wrote metadata.json: {metadata}")
 
-    print(f"\nSaved CSVs to {OUT_DIR}/")
+    print(f"\nSaved CSVs to {out}/")
 
 
 def add_model_mapping_warnings(agg: dict, mappings: dict, warnings: set):
@@ -858,35 +820,96 @@ def add_model_mapping_warnings(agg: dict, mappings: dict, warnings: set):
         warnings.add(f"model_segment:{brand}:{model}:{count}")
 
 
-def save_warnings(warnings: set):
-    """Save unmapped values to warnings.log (validate.py will merge and enrich)."""
-    if not warnings:
-        print("No unmapped values.")
-        return
-    with open(WARNINGS_FILE, "w") as f:
-        f.write(f"# Unmapped values — {datetime.now().strftime('%Y-%m-%d %H:%M')}\n")
-        f.write("# Add these to mappings.yaml to classify them properly.\n\n")
-        for w in sorted(warnings):
-            f.write(f"{w}\n")
-    print(f"\nUnmapped: {len(warnings)} values -> {WARNINGS_FILE}")
-    print("Run validate.py for plausibility checks.")
+def save_warnings(warnings):
+    lines = ["# Classification and source diagnostics"]
+    lines.extend(w if w.startswith(("plausibility:", "revision:")) else f"unmapped:{w}"
+                 for w in sorted(warnings))
+    WARNINGS_FILE.write_text("\n".join(lines) + "\n")
+
+
+def source_date(path):
+    with path.open() as f:
+        header = f.readline().rstrip("\r\n").split("\t")
+        if "Datenstand" not in header:
+            raise ValueError(f"{path}: missing source date")
+        fields = f.readline().rstrip("\r\n").split("\t")
+        if len(header) != len(fields):
+            raise ValueError(f"{path}: missing or malformed first row")
+        return datetime.strptime(fields[header.index("Datenstand")], "%d.%m.%Y").date()
+
+
+def inspect_source(path, year, cutoff, mappings):
+    """Check row widths before pandas projects columns, and collect independent votes."""
+    with path.open("rb") as f:
+        header = f.readline().decode().strip().split("\t")
+        for line, row in enumerate(f, 2):
+            if row.count(b"\t") != len(header) - 1:
+                raise ValueError(f"{path}:{line}: malformed row")
+    required = {YEAR, MONTH, "Marke", "Typ1", "Farbe", "Treibstoff", "Antrieb",
+                "Erstinverkehrsetzung_Kanton", "Typengenehmigungs-Nr"}
+    if year >= 2022:
+        required.update({"Hybridcode", "El-Verbrauch"})
+    missing = required - {c.replace("vekehr", "verkehr") for c in header}
+    if missing or not set(header).intersection({"CO2", "CO2_WLTP", "CO2-WLTP"}):
+        raise ValueError(f"{path}: missing required columns {missing} or emissions")
+    df = pd.read_csv(path, sep="\t", usecols=lambda k: k in USE_COLS, dtype=str,
+                     keep_default_na=False, quoting=3)
+    df = df[passenger_mask(df, path.name, None)].copy()
+    for key in (YEAR, MONTH):
+        df[key] = pd.to_numeric(df[key], errors="raise")
+    if not df[YEAR].eq(year).all() or not df[MONTH].isin(range(1,13)).all():
+        raise ValueError(f"{path}: unexpected or overlapping registration period")
+    df = settled_rows(df, cutoff)
+    rows = df[df.Treibstoff.str.strip().map(mappings["fuel_types"]).isin(HYBRIDS - {"PHEV"})]
+    return approval_votes(evidence(rows, mappings))
 
 
 def main():
-    print("=== ASTRA Data Processing ===\n")
+    from integrity import check_release
+    import os
     mappings = load_mappings()
-    files = find_raw_files()
-    warnings: set = set()
-    total_agg: dict = {}
-
-    for f in files:
-        agg = process_file(f, mappings, warnings)
-        total_agg = merge_aggs(total_agg, agg)
-
-    add_model_mapping_warnings(total_agg, mappings, warnings)
-    consolidate_and_save(total_agg)
+    current = RAW_DIR / "NEUZU.txt"
+    if not current.exists():
+        raise ValueError("missing NEUZU.txt")
+    source = source_date(current)
+    cutoff = settled_month(source.isoformat())
+    files = {RAW_DIR / f"NEUZU-{year}.txt": year for year in range(2016, source.year)}
+    files[current] = source.year
+    missing = set(files) - set(find_raw_files())
+    if missing:
+        raise ValueError(f"missing raw files: {missing}")
+    if set(find_raw_files()) - set(files):
+        raise ValueError("Unexpected extra registration file")
+    prior = OUT_DIR / "metadata.json"
+    old = json.loads(prior.read_text()) if prior.exists() else {}
+    if old.get("data_date", "") > source.isoformat():
+        raise ValueError("Source date regressed")
+    if os.getenv("GITHUB_OUTPUT") and os.getenv("GITHUB_EVENT_NAME") == "schedule":
+        if old.get("settled_through", "") >= str(cutoff):
+            print(f"No new settled month through {cutoff}")
+            with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+                print("unchanged=true", file=f)
+            return
+    votes = pd.concat([inspect_source(path, year, cutoff, mappings)
+                       for path, year in files.items()]).groupby(level=0).sum()
+    warnings = set()
+    agg = {}
+    for path in files:
+        result = process_file(path, mappings, warnings, votes=votes, cutoff=cutoff)
+        merge_aggs(agg, result)
+    agg["_datenstand"] = source.isoformat()
+    add_model_mapping_warnings(agg, mappings, warnings)
+    OUT_DIR.parent.mkdir(exist_ok=True, parents=True)
+    with tempfile.TemporaryDirectory(dir=OUT_DIR.parent) as tmp:
+        stage = Path(tmp)
+        consolidate_and_save(agg, stage, warnings)
+        warnings.update(check_release(stage, OUT_DIR))
+        OUT_DIR.mkdir(exist_ok=True)
+        for path in stage.iterdir():
+            path.replace(OUT_DIR / path.name)
+        for key in ("usage", "fuel", "drive", "origin", "continent", "group"):
+            (OUT_DIR / f"{key}_totals.csv").unlink(missing_ok=True)
     save_warnings(warnings)
-    print("\nDone.")
 
 
 if __name__ == "__main__":

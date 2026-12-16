@@ -1,196 +1,91 @@
 # Methodology
 
-This document is the single source of truth for all definitions, classifications, and assumptions used in this project. All charts, reports, and code must conform to these rules.
+This is the source of truth for Swiss Vehicle Stats. See the [pipeline and downloads](README.md), [classification tables](mappings.yaml), [annual references](reference.yaml) and [chart guide](AGENTS.md). Version 4.0 applies to the entire series in the 16 December 2026 release. Older reports are snapshots under the rules and data available at publication.
 
-For chart styling, see the **Chart Styleguide** section in [AGENTS.md](AGENTS.md). For pipeline details, see [README.md](README.md).
+## Source and statistical population
 
----
+The Swiss Federal Roads Office supplies [ASTRA/IVZ new registration data](https://opendata.astra.admin.ch/ivzod/1000-Fahrzeuge_IVZ/1200-Neuzulassungen/1210-Datensaetze_monatlich/). We read one annual tab-separated archive from 2016 onward and the current file, NEUZU.txt. The unit is a new registration. A registration need not represent a retail purchase, a resident's choice or the location of use. Fleet registrations and direct imports can affect comparisons.
 
-## Data Source
+Keep ordinary passenger cars, ASTRA Fahrzeugart (vehicle type) code **001**. Trim and zero-pad codes. Only when the entire code column is absent, match Personenwagen (passenger car) exactly after trimming and case folding. Report disagreements and use the code. Heavy passenger cars have a separate classification. The change from a substring match removed 674 records including 50 fully electric cars in the audit through September 2026. Keep code 001 records above 3,500 kg gross weight and flag them for review. Two such records remain in the December extract.
 
-| Property | Value |
-|----------|-------|
-| **Provider** | Swiss Federal Roads Office (ASTRA) |
-| **Dataset** | IVZ Open Data — Neuzulassungen (new registrations) |
-| **URL** | https://opendata.astra.admin.ch/ivzod/1000-Fahrzeuge_IVZ/1200-Neuzulassungen/ |
-| **Format** | Tab-separated values (TSV), one file per month/year |
-| **Coverage** | 2016–present, ~250K–320K passenger cars per year |
-| **Update frequency** | Monthly (typically available by 5th of following month) |
-| **License** | Swiss Open Government Data (OGD) — free with attribution |
-| **Attribution** | "Datenquelle: Bundesamt für Strassen ASTRA" |
+### Geographic scope
 
-### ASTRA vs auto.swiss
+The market covers **Switzerland and Liechtenstein** in the shared register. It includes every registration code, including unrecognized codes, which trigger a warning. Nationwide totals include 2,879,858 registrations through November 2026. The canton map and regional brand comparison use only the 26 Swiss cantons. The map's market comparison uses all codes.
 
-Both ASTRA and auto.swiss use the same underlying MOFIS database but differ in snapshot timing:
+| Outside the 26 cantons | Registrations since January 2016 | Interpretation |
+|---|---:|---|
+| FL | 19,232 | Liechtenstein |
+| M | 3,360 | Likely military, inferred from fleet and plate patterns |
+| A | 94 | Possibly federal administration, unconfirmed |
+| P | 9 | Unknown |
+| BA | 7 | Unknown |
 
-- **auto.swiss** publishes on the 1st–3rd business day of the following month
-- **ASTRA** cumulates with retroactive corrections over time
-- Monthly differences can reach ~5.5% for very recent months; yearly differences are ≤0.07%
-- Differences typically cancel out over a full year (+0.027% across 2.67M registrations)
-- We use **ASTRA** as primary source and **auto.swiss** as validation reference
+The last four codes do not establish foreign origin. Their interpretation has no effect on the filters.
 
----
+### Publication calendar
 
-## Statistical Population
+Use ASTRA Datenstand (source date) from the current file. A month settles on the **16th of the following month**. For example, 1–15 January includes data through November and 16 January includes December. Record the date, last settled month and methodology version in metadata.json. Exclude later records from every aggregate and from the type-approval evidence. The job runs on the 25th at 08:00 UTC and checks again on the 28th. If the preceding month is still missing on the 28th, the workflow reports a failure. A scheduled run with no newer settled month stops before publication.
 
-**Scope: Personenwagen (passenger cars) only.**
+In the earlier audit population, November 2026 rose from 20,511 on 1 December to 20,914 on 16 December. The code 001 filter brings the latter count to 20,905. Waiting avoids the most recent partial extract. Revisions remain possible, including the 0.67% January 2026 drop observed in June. A change of at least 0.5% in either direction to a previously settled monthly total raises a warning. The archived reports retain their original figures. Archive cards on the site use recomputed totals.
 
-This corresponds to UNECE Category M1 — vehicles designed for passenger carriage with no more than 8 seats plus the driver.
+## Powertrain classification
 
-**Excluded:**
-- Lieferwagen (light commercial vehicles / vans)
-- Lastwagen (trucks / heavy goods vehicles)
-- Motorräder (motorcycles)
-- Busse (buses)
-- Landwirtschaftliche Fahrzeuge (agricultural vehicles)
-- All other Fahrzeugarten
+Map Treibstoff (fuel) in mappings.yaml. Resolve petrol and diesel hybrid rows in [hybrids.py](scripts/hybrids.py) using the first applicable rule. Each record has one final fuel. The monthly [evidence table](data/processed/hybrid_resolution.csv) records the deciding method.
 
-**Filter:** `Fahrzeugart = Personenwagen` applied at data ingestion.
+| Method | Decision |
+|---|---|
+| rex | Electric with range extender counts once as a plug-in hybrid (PHEV). |
+| code | OVC-HEV means plug-in. NOVC-HEV and NOVC-FCHV mean non-plug-in. |
+| electric | Positive El-Verbrauch (electricity consumption) indicates a plug-in. |
+| name | A reviewed plug-in expression in Typ1 (model description) indicates a plug-in. |
+| approval | At least three other informative hybrids with the same type approval must agree by at least 90% on either outcome. |
+| co2 | For positive emissions, classify as plug-in at or below 50 g/km under NEFZ through 2021 or 80 g/km under WLTP from 2022. Higher values imply non-plug-in. |
+| unknown | Keep Hybrid (plug-in unknown) as a separate category. Missing and zero emissions supply no evidence. |
 
----
+For approval votes, use all settled years, exclude range extenders and remove the target's own vote. Ignore blank and placeholder numbers such as IVI and X. Positive electric use, a reviewed name or positive CO₂ at most 50 g/km gives a plug-in vote. Otherwise CO₂ of at least 90 gives a non-plug-in vote. Other rows abstain. Inferred approvals never vote. New data can revise older classifications.
 
-## Powertrain Classification
+**Cross-check.** Among 124,313 hybrids in 2016–21 with clear emissions, approval peers supplied a verdict for 121,668 and disagreed in 15 cases with the target's own emissions withheld. The name rules flagged 41 high-emissions rows as plug-ins. Emissions are an imperfect proxy. The following comparison uses the previous published series and the rebuilt ordinary-car population. Both include diesel plug-ins and range extenders.
 
-### Decision Table
+| Year | Previous PHEVs | Revised PHEVs | Unresolved hybrids |
+|---|---:|---:|---:|
+| 2016 | 2,244 | 3,096 | 31 |
+| 2017 | 2,493 | 3,488 | 31 |
+| 2018 | 2,462 | 3,692 | 32 |
+| 2019 | 2,360 | 3,356 | 48 |
+| 2020 | 12,379 | 13,905 | 68 |
+| 2021 | 10,970 | 21,344 | 3,318 |
+| 2022 | 16,337 | 18,641 | 262 |
+| 2023 | 21,728 | 23,276 | 327 |
+| 2024 | 20,064 | 20,781 | 164 |
+| 2025 | 25,455 | 26,108 | 325 |
 
-This table defines the complete classification logic. All code must implement these rules exactly.
+### Aggregate categories
 
-| ASTRA Treibstoff | Hybridcode | CO2 (g/km) | Classification |
-|---|---|---|---|
-| Elektrisch | — | — | **BEV** |
-| Elektrisch mit RE | — | — | **PHEV** |
-| Benzin / Elektrisch | OVC-HEV | — | **PHEV** |
-| Benzin / Elektrisch | NOVC-HEV or NOVC-FCHV | — | **HEV (Petrol)** |
-| Benzin / Elektrisch | *missing* | ≤ 50 | **PHEV** |
-| Benzin / Elektrisch | *missing* | > 50 | **HEV (Petrol)** |
-| Benzin / Elektrisch | *missing* | *missing* | **HEV (Petrol)** |
-| Diesel / Elektrisch | OVC-HEV | — | **PHEV (Diesel)** |
-| Diesel / Elektrisch | NOVC-HEV or NOVC-FCHV | — | **HEV (Diesel)** |
-| Diesel / Elektrisch | *missing* | ≤ 50 | **PHEV (Diesel)** |
-| Diesel / Elektrisch | *missing* | > 50 | **HEV (Diesel)** |
-| Diesel / Elektrisch | *missing* | *missing* | **HEV (Diesel)** |
-| Wasserstoff / Elektrisch | — | — | **FCEV** |
-| Benzin | — | — | **Petrol** |
-| Diesel | — | — | **Diesel** |
-| Erdgas (CNG) / Benzin | — | — | **CNG** |
-| Flüssiggas (LPG) / Benzin | — | — | **LPG** |
+[metrics.py](scripts/metrics.py) divides each count by all registrations in the same population and period. A zero denominator yields null. The report and site use the same unrounded values. Share changes are percentage points. Absolute changes and growth rates compare counts.
 
-### Resolution Priority
+| Measure | Included fuels |
+|---|---|
+| Fully electric (bev) | BEV |
+| Plug-in (plugin) | BEV, PHEV including range extenders, Diesel PHEV |
+| Plug-in and hydrogen (ev_broad) | All plug-ins plus Hydrogen |
 
-1. **Hybridcode** (available from 2022, not always populated): `OVC-HEV` = PHEV, `NOVC-HEV` / `NOVC-FCHV` = HEV. Most reliable method.
-2. **CO2 ≤ 50 g/km fallback** (when Hybridcode missing): Matches EU regulation defining PHEV eligibility. CO2 column priority: `CO2-WLTP` (2023+) → `CO2_WLTP` (2022) → `CO2` (NEFZ, pre-2022). The 50 g/km threshold applies to whichever value is available.
-3. **No data fallback** (both Hybridcode and CO2 missing): Defaults to HEV, the conservative classification.
-4. **Range Extenders** ("Elektrisch mit RE"): Always classified as PHEV per auto.swiss, Swiss eMobility, and ACEA standards.
+All three exclude conventional and unresolved hybrids. The plug-in upper scenario counts every unresolved hybrid as a plug-in. This quantifies missing information only. In 2021 the plug-in share was 22.3%, rising to 23.7% under that scenario. Hydrogen, gas and residual fuels remain separate rows in the detailed report.
 
-### Aggregate Categories
+## Brand and corporate classification
 
-| Category | Includes | Use case |
-|----------|----------|----------|
-| **EV** | BEV + PHEV + FCEV | Broad electrification metric (plug-in vehicles) |
-| **BEV** | BEV only | Pure electric analysis |
-| **Plug-in** | BEV + PHEV + FCEV | Same as EV (synonym) |
+Use three separate dimensions in mappings.yaml. Brand origin follows the project's heritage assignments. The corporate group groups marques for manufacturer comparisons. Owner country records the controlling shareholder's country where classified. Manufacturing location is independent. A missing mapping falls back to Other for that dimension. The original brand stays in brand totals.
 
-**HEV and MHEV are explicitly excluded from "EV" counts.** They cannot charge from the grid.
+- **China-branded** requires Chinese heritage. Lynk & Co is assigned to China. MG and Maxus retain British heritage.
+- **China-owned** requires explicit Chinese control. This includes Volvo, Polestar and Lotus under Geely, and MG and Maxus under SAIC. Leapmotor remains in this group. The project's ownership rule distinguishes a minority stake and an export sales venture with Stellantis from control of the marque.
+- **Joint venture** takes priority over ownership. Smart is a Mercedes-Benz–Geely joint venture. Keep it in the Mercedes-Benz corporate group, separate from Chinese control and Geely totals. The dashed comparison includes Smart once. Current assignments apply to all years, including Smart registrations before the venture. This convention supports consistent comparisons over time and cannot reconstruct ownership on the registration date.
 
-### Complete Output Categories
-
-The pipeline produces these fuel/powertrain categories (as seen in `fuel_by_month.csv` and charts):
-
-Petrol, Diesel, BEV, PHEV, Diesel PHEV, Hybrid (Petrol), Hybrid (Diesel), Hydrogen, CNG, LPG, Other
-
-### Edge Cases
-
-- **Mild hybrids (48V MHEV):** May appear as "Benzin / Elektrisch" in older ASTRA data. Correctly classified as HEV by our logic since they cannot achieve CO2 ≤ 50 g/km and don't carry OVC-HEV Hybridcode.
-- **Chinese Extended-Range EVs** (Li Auto, AITO): Classified as "Elektrisch mit RE" or OVC-HEV in ASTRA data → correctly mapped to PHEV.
-- **Hydrogen FCEVs:** Rare (<100/year). Grouped with EV in aggregate but shown separately in powertrain breakdowns.
-
----
-
-## Brand and Corporate Classification
-
-All brand classifications are driven by `mappings.yaml`. No classification logic lives in code.
-
-### Brand Origin
-
-Assigned by **brand heritage**, not corporate registration country:
-- Fiat → Italy (even though Stellantis is Dutch-registered)
-- MINI → Germany (even though it's BMW Group / historically British)
-- Volvo → Sweden (even though Geely is Chinese-owned)
-- MG → United Kingdom, Maxus → United Kingdom (British marques — Morris Garages, ex-LDV — now SAIC-owned; heritage governs origin, ownership is captured separately below)
-
-### Ownership Classification (`owner_country`)
-
-Reviewed ASTRA labels include DENZA (Chinese heritage, BYD group, China-owned;
-[Denza's official history](https://www.denza.com/en-ae/about-denza.html)),
-GAC (Chinese heritage, GAC group;
-[GAC's company profile](https://www.gacgroup.com/en/gac-group)),
-BAW (Chinese heritage, kept in its own BAW group rather than BAIC;
-[BAW's company profile](https://bawauto.com/company/)), and DFM (Dongfeng's
-abbreviation, Chinese heritage and Dongfeng group;
-[Dongfeng's official site](https://www.dongfeng-global.com/fr/)). All four carry
-an explicit China owner-country entry. `LYNK&CO`, ASTRA's spaceless spelling,
-already maps to China / Geely / China.
-
-**Brand Origin is by heritage and is not repurposed.** The Chinese-ownership story needs a *second, orthogonal* dimension: **`owner_country`** — the country of the ultimate controlling shareholder of the brand's parent group. It lives in `mappings.yaml > brand_owner_country` (a flat per-brand map, mirroring `brand_origin`/`brand_group`); no classification logic lives in code.
-
-Two blocs are derived from these two dimensions:
-
-| Bloc | Rule | Examples |
-|------|------|----------|
-| **China-branded** | `brand_origin == China` | BYD, XPeng, Zeekr, NIO, Leapmotor, GWM/Ora, Aiways, JAC, GAC, Maxus (heritage note below), DFSK/Seres, Omoda & Jaecoo (Chery), Voyah, Hongqi, Lynk & Co |
-| **China-owned** | `owner_country == China` **or** `brand_origin == China` | All China-branded brands **plus** MG (SAIC), Volvo, Polestar & Lotus (Geely), Smart (Geely–Mercedes JV) |
-
-The union rule (`owner_country == China OR origin == China`) makes **China-branded ⊆ China-owned** by construction, so on `china_bev_share.png` the China-branded line is never above the China-owned line, and a new Chinese-heritage brand is counted as China-owned even before an explicit `owner_country` entry is added.
-
-Decisions encoded (the recurring objections, pre-empted):
-
-- **Lynk & Co** — Geely-created brand (2016), engineering in Gothenburg. Heritage is genuinely ambiguous → `origin: China`, `owner_country: China`. (The Gothenburg design heritage is why it is borderline.)
-- **Smart** — 50/50 Geely–Mercedes JV, production in Xi'an → `origin: Germany` (unchanged), `owner_country: China`. This is the "but Smart is German" objection; the on-chart definition line names the JV. For the Geely callout on `china_bev_share.png`, Smart is counted **fully under Geely** (via `CHINA_GROUP_OVERRIDES` in `scripts/chart.py`) — no fractional JV attribution.
-- **Volvo / Polestar / Lotus** — `origin` stays Sweden / Sweden / United Kingdom; `owner_country: China` (Geely Holding). Polestar's Nasdaq listing does not change controlling ownership.
-- **MG / Maxus** — `origin` corrected to United Kingdom (British heritage; both were previously mapped `origin: China`), `owner_country: China` (SAIC).
-- **Classification is by brand ownership, never by production location.** Dacia Spring, Tesla Model 3 (Shanghai) and the pre-2025 BMW iX3 are China-*made* but not China-*owned*, and stay with their owner's country.
-- **Unknown brands** — the existing "Other" mechanism applies. `validate.py` additionally emits `owner_country:<brand>:<count>` to `warnings.log` for any brand contributing ≥ 20 BEV registrations in the trailing 12 months without an `owner_country` mapping, so new entrants (expected: several Chinese brands per year) surface for classification.
-
-### Market Entry (entry markers)
-
-The **market-entry markers** on `china_powertrain_mix.png` place one ▲ tick per China-branded brand at its **market entry** — the first month with **≥ `ENTRY_MIN_MONTHLY` (= 5)** BEV registrations whose following three months are not all zero. The threshold and follow-through guard filter single grey/direct imports (Known Limitation #3) that would otherwise date a brand's "entry" to a one-off registration years before commercial launch. Only brands with **≥ 300 cumulative** BEV registrations are marked (`ENTRY_MARKER_MIN_CUMULATIVE` in `scripts/chart.py`), and entries within four months of each other are staggered onto two levels. Qualifying brands whose entry predates the volume-floored x-axis (see China-branded Powertrain Mix below) are named in a corner note instead of a tick, so the trimmed window doesn't erase their timing. `ENTRY_MIN_MONTHLY` is a module constant in `scripts/process.py`.
-
-### Manufacturer Blocs (displacement strip)
-
-The manufacturer-bloc strip inside `china_bev_share.png` partitions **every** BEV brand into exactly one of seven mutually-exclusive, collectively-exhaustive **manufacturer blocs** via `process.bloc()`. Resolution is first-match-wins so the partition is deterministic:
-
-1. **China-owned** — `owner_country == China OR origin == China` (absorbs Volvo, Polestar, Smart, MG before the European fallthrough can claim them, consistent with the `owner_country` dimension)
-2. **Tesla** — its own bloc (the single largest non-group marque; kept separate so the legacy-vs-China story isn't muddied by Tesla's swings)
-3. **Volkswagen Group** — `brand_group == "Volkswagen Group"`
-4. **Korean** / **Japanese** — `brand_origin`
-5. **European legacy** — any remaining Europe-origin brand (`country_continent[origin] == Europe`)
-6. **Other** — everything else (incl. unmapped origins, already surfaced by the brand-origin unmapped warning)
-
-`BLOC_ORDER` places China-owned **last** so it stacks on top of the compressed 100%-area strip. Only the China-owned wedge is drawn at full saturation; every legacy bloc is muted so the growing red wedge is the one thing the eye tracks (`BEV_BLOC_FILL_COLORS` in `scripts/chart.py`). The partition contract (every brand → exactly one bloc ∈ `BLOC_ORDER`) is asserted in `tests/test_process.py::TestBloc`. The report's `china_bloc_rank_line` mirrors this strip as a Headlines bullet.
-
-### China-branded Powertrain Mix
-
-`china_powertrain_mix.png` uses the **China-branded** set (tighter than China-owned — excludes Volvo, MG, Smart, Polestar) from the `brand_powertrain_by_month.csv` output. The full decision-table fuels collapse to **BEV / PHEV / HEV / ICE / Other** (`POWERTRAIN_COLLAPSE`): EREV/range-extender is already PHEV upstream, Diesel-PHEV folds into PHEV, both hybrid flavours into HEV, Petrol + Diesel into ICE. The lower panel tracks **PHEV share of China-branded registrations** — the "second wave" indicator as BYD/others push plug-in hybrids after their BEV entry. The x-axis starts at the first month whose T12M total reaches **5% of the series peak** (`POWERTRAIN_WINDOW_FLOOR` in `scripts/chart.py`): China-branded volume sat near zero for years before the 2025 surge, and an untrimmed axis compresses the entire growth story into its final tenth. The floor is relative, not a hardcoded year, so the window tracks the data (precedent: `MODEL_RACE_START_YEAR`). Per-brand market-entry ▲ ticks sit on the top panel's x-axis (see Market Entry above).
-
-### Corporate Group
-
-Maps brands to parent companies for group-level analysis:
-- Volkswagen Group: VW, Audi, Porsche, Škoda, SEAT, Cupra, Bentley, Lamborghini
-- Stellantis: Peugeot, Citroën, Fiat, Alfa Romeo, Jeep, Opel, DS
-- etc.
-
-### Display Names
-
-Brand names use Title Case, never ALL CAPS. Exceptions maintained by `display_brand()`:
-BMW, BYD, MG, DS, KGM, NIO, GWM, JAC, GAC, VW (stay uppercase by convention). VOLKSWAGEN is also renamed to VW.
-
-### Unknown Brands
-
-Any brand not in `mappings.yaml` → "Other" bucket + logged to `warnings.log`.
+The eight manufacturer blocs are mutually exclusive. Assign joint ventures and Chinese control first, then Tesla, Volkswagen Group, other European, Korean, Japanese or Other according to [bloc()](scripts/process.py). Divide by all fully electric registrations over the same trailing 12 months. For the separate China-branded fuel chart, combine petrol and diesel plug-ins, combine non-plug-in hybrids and keep unresolved hybrids separate. The window starts when rolling volume reaches 5% of its peak. Market entry markers require 300 cumulative BEVs and a month with at least five followed by activity within the next three available months. A qualifying final month is provisional.
 
 ### Model Normalization
 
-For model-level analytics (`chart_model_race`), ASTRA's `Marke` + `Typ1` columns are normalized into a stable model key by `process.normalize_model()`:
+Apply reviewed model_splits expressions first to the upper-case model description with whitespace removed. Examples include BYD Atto 2 and 3, Seal U and Seal 6, Hyundai Ioniq 5, 6 and 9, Ford Transit Custom and VW ID.Cross. On Mercedes-Benz van descriptions, a leading three-digit designation starting with 1 maps to Vito and 2–5 to Sprinter. These are heuristics. Review the 12-month raw-name audit when a new description and second token reach 20 registrations in their first month. Keep the uppercase model_id for case-independent joins. Reconcile missing names separately in unnamed_by_month.csv.
+
+For remaining model-level analytics (`chart_model_race`), ASTRA's `Marke` + `Typ1` columns are normalized into a stable model key by `process.normalize_model()`:
 
 1. **Override match (longest-prefix wins)** — `mappings.yaml > model_overrides` provides operator-curated splits (e.g. `Toyota Yaris Cross` is distinct from `Toyota Yaris`) and merges (e.g. `MITSUBISHI SPACE STAR` reunites a two-token nameplate that the auto-rule would split as `MITSUBISHI SPACE`). Override values are the proper-cased display label.
 2. **Duplicate brand cleanup** — some ASTRA `Typ1` values repeat the brand before the model (`AUDI RS6`, `POLESTAR 2`, `HONDA E`). The repeated brand prefix is stripped before parsing, except for DS where `DS` is part of the model name (`DS 7`, `DS7CRB`).
@@ -205,7 +100,7 @@ For model-level analytics (`chart_model_race`), ASTRA's `Marke` + `Typ1` columns
    - **Cupra:** concatenated trims/batteries fold to the nameplate (`FORMENTORE-HYBRID` → Cupra Formentor, `BORN170KW...` → Cupra Born, `LEONSP` → Cupra Leon). The proper-case label matches the SEAT-era `model_overrides`, so Marke=CUPRA and historical Marke=SEAT rows land on one key.
    - **Lexus:** 2–3 letter names, digits are hybrid trim — leading letters win (`RX450H` → RX, `NX450H+` → NX).
    - **Land Rover:** the `RR ...` / `RANGE ROVER ...` family spans three segments, so it's split by sub-model — Evoque (Compact SUV), Velar (Mid), Range Rover Sport + full-size Range Rover (Large). Discovery / Defender are separate keys.
-4. **Empty / NaN guard** — rows with missing brand or `Typ1` (including pandas-stringified `"nan"`) drop out of the model aggregation entirely.
+4. **Empty / NaN guard** — rows with missing brand or `Typ1` (including pandas-stringified `"nan"`) appear in the separate unnamed count.
 5. **Key merge (`mappings.yaml > model_merges`)** — a final pass collapses normalized keys that are the same nameplate split by ASTRA spelling (`SKODA OCTAVIAC` → Skoda Octavia, `VW PASSATV` → VW Passat, `HYUNDAI SANTA`/`SANTAFE` → Hyundai Santa Fe) and applies proper-case display labels (`MERCEDES-BENZ C` → Mercedes-Benz C-Class). This layer exists because `model_overrides` matches the raw `Marke Typ1` by space-prefix and can't reach the body/trim suffix ASTRA concatenates onto the model token with no space. Only merge genuinely identical nameplates — not distinct models (Fiat 500 vs 500X) or engine/trim variants.
 
 Refresh `model_overrides` and `model_merges` every couple of months as new spellings appear.
@@ -224,82 +119,54 @@ Historical `SEAT CUPRA ...` rows are normalized to Cupra model labels and rebran
 
 ---
 
-## Geographic Scope
+## Ranks, trends and regional comparisons
 
-- **Canton codes** in ASTRA data include non-Swiss entries (A, BA, FL, M, P)
-- These are **filtered out** for map/geographic charts
-- They remain in aggregate national totals (a vehicle registered in Switzerland with a foreign canton code is still a Swiss registration)
+Rank the full market by registrations before selecting ranks 1–10. Equal counts share a rank, marked with =, and skip the next position. Include all brands tied at the boundary. Shares always use the full market. Show complete calendar years and compare a partial year only to the same months a year earlier. Entries and exits refer to the preceding comparable top ten. Monthly tables compare with the same month a year earlier. The briefing's changes by group use absolute year-over-year differences in registrations.
 
----
+Rolling brand and canton series start in January 2016 with the available history until 12 months accumulate. Cumulative brand totals start at the same date. The model comparison starts in January 2020 and subtracts the previous 12 months from the latest 12. JSON and GIF versions use the same dated frames.
 
-## Temporal Rules
+**Location quotient (LQ).** Over the latest 36 settled months, divide each brand's share of all BEVs in a canton by its share of all BEVs across the 26 cantons. Calculate both denominators before displaying the six largest brands. A quotient of 2 means twice the reference share. Show ≈ when the reference share lies within p ± 1.96 × √(p × (1 − p) / n), where p is local share and n is the canton's BEV count. Show a dash for missing denominators. This approximate screen treats the reference as fixed and cannot establish buyer preference or adjust for fleet concentration.
 
-### Monthly Reports
+## Year-end projection
 
-Reports use the latest available month strictly before the month of
-`metadata.json:data_date`, matching the dashboard. ASTRA's snapshot month remains
-partial, even on its last day; it must not be compared with complete prior
-months. An explicit request for that month (or a later one) is rejected. If no
-complete month exists, no report is written. Without a source date, legacy
-inputs retain latest-available-month selection.
+Multiply settled year-to-date registrations by the mean of earlier full-year to same-period ratios. Exclude 2020 and 2021 from both training and scoring. Require at least two settled months in the source year and three prior test years. For each eligible year from 2017, train on earlier years only. Use the target's final total only to calculate (forecast / actual) − 1. Multiply the current forecast by the largest absolute error at this cutoff to obtain the half-width. The chart rounds to thousands. The range describes past misses and carries no guaranteed coverage.
 
-### Partial Years
+Each cutoff below has seven tests covering 2017–19 and 2022–25, using revised historical data available on 16 December 2026. A real-time forecast would have used earlier versions of those records.
 
-- Annual charts **exclude** incomplete years (< 12 months of data) to avoid misleading comparisons
-- The current partial year is handled by the projection system (see below)
+| Last month included | Mean absolute error | Largest absolute error |
+|---|---:|---:|
+| February | 3.57% | 9.38% |
+| March | 2.52% | 5.45% |
+| April | 2.83% | 4.59% |
+| May | 2.96% | 4.97% |
+| June | 2.65% | 4.97% |
+| July | 2.68% | 6.09% |
+| August | 2.45% | 4.90% |
+| September | 1.40% | 2.34% |
+| October | 1.17% | 2.24% |
+| November | 0.83% | 1.49% |
 
-### Year-End Projection
+## Validation and maintenance
 
-`project.py` pro-rates YTD registrations using seasonal scaling factors:
+**Publication failures.** Require the expected raw files, readable rows, supported schemas, valid registration periods and a valid source date. Build in a clean temporary directory. [Integrity checks](scripts/integrity.py) verify the settled calendar, nonnegative integers, unique keys and cross-table totals, including named plus unnamed models, hybrid evidence, brands, cantons, color and BEV counts. Reject regressions in source or publication dates. Only validated files replace the processed tables. A failing workflow cannot reach the commit step.
 
-1. Reference years: 2016–present, **excluding 2020–2021** (COVID-19 lockdowns and supply chain disruptions make these years unrepresentative of normal seasonal patterns)
-2. A capture ratio corrects for ASTRA reporting lag in the partial month
-3. If capture ratio falls outside 0.4–1.3, the partial month is excluded
-4. Output: `projection.json` consumed by chart.py and report.py
+**Review warnings.** Inspect [warnings.log](warnings.log) for mapping gaps, unexpected codes, revisions, monthly totals outside 5,000–45,000 and changes over 50% from the previous month outside 2020–21. Review missing ownership for brands with at least 20 BEVs in the latest 12 months. Special treatment of joint ventures is intentional.
 
-### Trailing Windows
+**Independent annual comparison.** Each January, transcribe total, BEV, PHEV and non-plug-in hybrid counts from the December cumulative column I of the auto.swiss MOFIS passenger car workbook into reference.yaml. Record workbook, sheet, scope and MOFIS date. Use null for an unavailable split, as before 2020. The 2021 cumulative total is 238,481. Monthly snapshots can contain revisions, so summing them gives a different answer. Compare complete years only. Warn on missing years or absolute differences above 0.5% for totals and BEVs or 2% for either hybrid category. ASTRA remains the published series. The December 2026 build flags 2020 PHEVs and 2021 PHEVs and non-plug-in hybrids.
 
-Animated charts use **12-month trailing** sums/averages for trend stability. This smooths seasonal variation (December fleet dumps, summer lulls).
+## Reconstructing retired downloads
 
----
+Sum count over all settled periods for the following groupings. Use the mappings from the same release and retain Other for unknown values.
 
-## Validation
+| Retired file | Grouping |
+|---|---|
+| fuel_totals.csv | Group fuel_by_month by fuel_type. |
+| drive_totals.csv | Group drive_by_month by drive. |
+| origin_totals.csv | Map brand_by_year brands through brand_origin and group by country. |
+| continent_totals.csv | Map each origin country through country_continent and group by continent. |
+| group_totals.csv | Map brand_by_year brands through brand_group and group by corporate group. |
 
-### Reference Data
-
-`reference.yaml` contains annual totals from auto.swiss for cross-validation.
-
-### Checks
-
-`validate.py` runs 7 checks (warnings only, never blocks the pipeline):
-
-| Check | What it does | Threshold |
-|-------|-------------|-----------|
-| `check_yearly_totals` | Compare yearly totals vs auto.swiss reference | ±2% (max observed: 0.07%) |
-| `check_monthly_totals` | Compare monthly totals vs auto.swiss reference | ±2% (recent months can differ ~5.5% due to snapshot timing) |
-| `check_bev_totals` | Compare BEV monthly totals vs auto.swiss reference | ±5% (smaller absolute numbers = more volatile) |
-| `check_monthly_range` | Flag months outside expected registration range | 5,000–45,000 |
-| `check_complete_years` | Detect missing months in completed years | All 12 months expected (current year excluded) |
-| `check_yoy_spikes` | Flag suspicious month-over-month changes (skips 2020–2021) | >50% change |
-| `check_fuel_consistency` | Verify fuel-type totals sum to monthly totals | Exact match |
-
-### Warning System
-
-`validate.py` generates `warnings.log` containing:
-- Plausibility check failures (totals outside tolerance)
-- Unmapped values from `mappings.yaml` (new brands, fuel types)
-
----
-
-## Known Limitations
-
-1. **Registration ≠ purchase date.** ASTRA data records when a vehicle enters the road network, not when ordered or manufactured. Delivery lags of 3–12 months are common.
-2. **Fleet vs private not disaggregated.** ASTRA data does not distinguish fleet registrations from private purchases. Bulk fleet renewals can create misleading monthly spikes.
-3. **Direct imports.** Parallel/grey market imports undergo separate customs and conformity processes, introducing temporal gaps between border crossing and registration.
-4. **Pre-2022 hybrid ambiguity.** Without Hybridcode, the CO2 ≤ 50 g/km threshold is a proxy. Some borderline vehicles may be misclassified.
-5. **ASTRA column name typo.** 2016–2018 files use "Erstinvekehrsetzung_Kanton" (missing 'r'). Corrected automatically in `process.py`.
-
----
+Retire usage_totals.csv entirely. Plate color alone cannot distinguish private and commercial use.
 
 ## Methodology Changelog
 
@@ -308,3 +175,4 @@ Animated charts use **12-month trailing** sums/averages for trend stability. Thi
 | 2025-03 | 1.0 | Initial classification: all "Benzin/Elektrisch" mapped to PHEV |
 | 2025-03 | 2.0 | **PR #4:** Split "Benzin/Elektrisch" into PHEV vs HEV using Hybridcode + CO2 fallback. Added HEV(Petrol) and HEV(Diesel) categories. REX reclassified from BEV to PHEV. |
 | 2026-07 | 3.0 | **Chinese BEV brands:** Added the `owner_country` ownership dimension (China-owned vs China-branded blocs) and two dashboard charts. `china_bev_share` overlays the T12M China-owned / China-branded / Tesla share lines (with a Geely-concentration callout and a China-owned-passes-Tesla marker) on a compressed 100%-stacked manufacturer-bloc strip (`process.bloc()`, 7-bloc partition). `china_powertrain_mix` shows the China-branded powertrain collapse + PHEV-share "second wave" panel with per-brand market-entry ▲ markers (`ENTRY_MIN_MONTHLY = 5`, brands ≥300 cumulative; new `brand_powertrain_by_month.csv` output). MG and Maxus `origin` corrected China → United Kingdom (heritage); Chinese ownership carried by `owner_country`. Report gains China-owned-share, bloc-rank, and China-branded-PHEV-share Headlines. |
+| 2026-12 | 4.0 | Ordinary passenger car code 001, CH and FL scope, hybrid evidence and upper scenario, separate hydrogen, settled calendar, model splits, joint ventures, updated ranking and regional comparisons, annual checks and forecast backtests. |

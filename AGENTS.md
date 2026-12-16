@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Automated analytics dashboard for Swiss new vehicle registrations from ASTRA/IVZ Open Data.
+Automated analytics dashboard for new passenger car registrations in Switzerland and Liechtenstein from ASTRA/IVZ Open Data.
 
 Pipeline: `download.py` → `process.py` → `validate.py` → `project.py` → `chart.py` → `report.py`
 
@@ -10,9 +10,11 @@ Pipeline: `download.py` → `process.py` → `validate.py` → `project.py` → 
 
 All definitions, classifications, and assumptions are documented in **[METHODOLOGY.md](METHODOLOGY.md)** (single source of truth). Key points:
 
-- **Fahrzeugart = Personenwagen** (passenger cars only)
-- **EV:** BEV + PHEV + FCEV (plug-in vehicles only; excludes non-plug-in HEV)
-- **HEV/PHEV split:** via Hybridcode (2022+) or CO2 ≤ 50 g/km fallback (pre-2022)
+- Select ordinary Personenwagen (passenger cars) by Fahrzeugart_Code 001. Use the exact description only when the code column is absent.
+- Include Switzerland and Liechtenstein in market totals. Use the 26 Swiss cantons for regional comparisons.
+- Use scripts/metrics.py for fully electric (BEV), plug-in (BEV plus petrol and diesel PHEV including range extenders) and broad EV (plug-in plus hydrogen) measures.
+- Use scripts/hybrids.py for hybrid evidence and keep unresolved hybrids visible. Inspect hybrid_resolution.csv and model_names_audit.csv when reviewing mappings.
+- Use settled_through from metadata.json. A month settles on the 16th of the following month.
 - Source files: ~100MB TSV each, 2016–present
 
 ## Chart Styleguide
@@ -110,16 +112,16 @@ Every chart has a bold **title** (Title Case) and a SUBTLE (`#94a3b8`) **subtitl
 - Unknown values → "Other" bucket + `warnings.log`
 - `validate.py` cross-checks totals against `reference.yaml` (auto.swiss data)
 - `warnings.log` is unified: unmapped values + plausibility checks
-- Raw data not committed (~1GB), only aggregated CSVs and charts
+- Raw data not committed (~1GB), only aggregates, reports and charts
 - Charts regenerated on every pipeline run via GitHub Actions
 - Archive year range is derived from current date — no hardcoded end year
 
 ## CI / GitHub Actions
 
-- **Schedule:** 5th of each month at 08:00 UTC
+- **Schedule:** 25th of each month at 08:00 UTC, with a retry on the 28th. Scheduled runs skip publication when no new month has settled. A missing prior month on the 28th fails the run.
 - **Cache:** Raw data (~1GB) is compressed with zstd and cached between runs. Cache key includes `github.run_id` so each run saves its progress even on timeout.
 - **Incremental downloads:** `download.py` uses HTTP `If-Modified-Since` to skip unchanged files. Downloads write to `.tmp` files and atomically rename on completion — partial downloads from killed processes are cleaned up on next run.
-- **Soft timeout:** `DOWNLOAD_TIMEOUT=900` (15 min) stops starting new downloads before the 30-min job timeout, leaving headroom for cache save + processing steps.
+- **Soft timeout:** `DOWNLOAD_TIMEOUT=3600` (60 min) stops starting new downloads before the 75-min job timeout, leaving headroom for cache save + processing steps.
 - **Cache restore:** Uses `restore-keys` prefix matching so partial caches from earlier runs are reused. Extract condition uses `hashFiles()` (not `cache-hit`) since prefix matches don't set `cache-hit=true`.
 
 ## Data Notes
@@ -132,17 +134,21 @@ See [METHODOLOGY.md](METHODOLOGY.md) for full details on data source, ASTRA vs a
 scripts/
   download.py     # Fetch raw data from ASTRA (incremental, cached)
   process.py      # Parse + aggregate → data/processed/
-  validate.py     # Plausibility checks vs auto.swiss reference
+  hybrids.py      # Hybrid classification and type approval votes
+  metrics.py      # Publication cutoff, shares and ranks
+  integrity.py    # Staged release checks
+  validate.py     # Recheck integrity and compare annual auto.swiss figures
   project.py      # Year-end projection → data/processed/projection.json
   chart.py        # Generate charts → charts/
-  report.py       # Monthly delta report → reports/
+  report.py       # Monthly Markdown and briefing/dashboard JSON
 data/
   raw/            # NEUZU-*.txt (gitignored, ~1GB)
   processed/      # Aggregated CSVs + metadata.json
-  ch-cantons.geojson
+  ch-cantons.geojson, cantons.json  # Full and simplified canton geometry
 tests/
   test_utils.py   # Pure-function tests (chart, process, report)
-charts/           # Generated PNGs and GIFs
+charts/           # Generated PNGs, GIFs and interactive JSON frames
+index.html, dashboard.js, dashboard.css  # Monthly briefing and interactive charts
 reports/          # Monthly markdown reports (YYYY-MM.md)
 mappings.yaml     # Brand origins, groups, fuel types, colors, model overrides/merges/segments + brand-overrides + mapping-warnings
 reference.yaml    # auto.swiss totals for plausibility checks

@@ -2,15 +2,10 @@ name: Update
 
 on:
   schedule:
-    # 5th, 15th, 25th of each month at 08:00 UTC
-    - cron: '0 8 5,15,25 * *'
+    # Publish on the 25th. Retry on the 28th if the previous month is still missing.
+    - cron: '0 8 25 * *'
+    - cron: '0 8 28 * *'
   workflow_dispatch:
-    inputs:
-      generate_gifs:
-        description: 'Generate GIF animations'
-        type: boolean
-        default: false
-
 permissions:
   contents: write
 
@@ -85,33 +80,38 @@ jobs:
           exit 1
 
       - name: Process data
+        id: process
         if: steps.download.outputs.partial != 'true'
         run: uv run scripts/process.py
 
+      - name: Check freshness after the retry
+        if: github.event.schedule == '0 8 28 * *'
+        run: |
+          expected=$(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m)
+          actual=$(jq -r .settled_through data/processed/metadata.json)
+          if [[ "$actual" < "$expected" ]]; then
+            echo "::error::ASTRA data only settled through $actual. Expected $expected. Check the source and rerun Update."
+            exit 1
+          fi
+
       - name: Validate data
-        if: steps.download.outputs.partial != 'true'
+        if: steps.download.outputs.partial != 'true' && steps.process.outputs.unchanged != 'true'
         run: uv run scripts/validate.py
 
       - name: Generate projection
-        if: steps.download.outputs.partial != 'true'
+        if: steps.download.outputs.partial != 'true' && steps.process.outputs.unchanged != 'true'
         run: uv run scripts/project.py
 
       - name: Generate charts
-        if: steps.download.outputs.partial != 'true'
-        run: |
-          DAY=$(date -u +%d)
-          if [ "$DAY" = "05" ] || [ "${{ inputs.generate_gifs }}" = "true" ]; then
-            uv run scripts/chart.py
-          else
-            uv run scripts/chart.py --skip-gifs
-          fi
+        if: steps.download.outputs.partial != 'true' && steps.process.outputs.unchanged != 'true'
+        run: uv run scripts/chart.py
 
       - name: Generate report
-        if: steps.download.outputs.partial != 'true'
+        if: steps.download.outputs.partial != 'true' && steps.process.outputs.unchanged != 'true'
         run: uv run scripts/report.py
 
       - name: Commit and push
-        if: steps.download.outputs.partial != 'true'
+        if: steps.download.outputs.partial != 'true' && steps.process.outputs.unchanged != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

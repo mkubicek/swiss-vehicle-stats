@@ -4,8 +4,6 @@ import json
 import pandas as pd
 import pytest
 import yaml
-from pathlib import Path
-from unittest.mock import patch
 
 import process
 
@@ -532,14 +530,8 @@ class TestProcessFileFullColumns:
         assert "canton_ev_by_month" in agg
         assert "brand_bev_by_month" in agg
         assert "brand_canton_bev" in agg
-        assert "fuel_totals" in agg
         assert "brand_totals" in agg
-        assert "origin_totals" in agg
-        assert "continent_totals" in agg
-        assert "group_totals" in agg
         assert "color_totals" in agg
-        assert "usage_totals" in agg
-        assert "drive_totals" in agg
         assert "drive_by_month" in agg
 
     def test_counts_correct(self, env):
@@ -603,7 +595,6 @@ class TestProcessFileMissingColumns:
         # No valid year/month -> no monthly aggregations
         assert "monthly_totals" not in agg
         # But totals still produced
-        assert "fuel_totals" in agg
         assert "brand_totals" in agg
 
 
@@ -728,7 +719,7 @@ class TestProcessFileWarnings:
 # ---------------------------------------------------------------------------
 
 class TestProcessFileReadError:
-    def test_bad_file_returns_empty(self, env, capsys):
+    def test_bad_file_aborts(self, env, capsys):
         """Simulate a file that pandas cannot parse (usecols mismatch)."""
         filepath = env["raw"] / "NEUZU_bad.txt"
         # Write a header with known columns but binary garbage as data
@@ -736,16 +727,9 @@ class TestProcessFileReadError:
         mappings = process.load_mappings()
         warnings = set()
 
-        # This should trigger the except branch if pandas raises;
-        # if pandas tolerates it, process_file still returns something valid.
-        # We mainly verify no unhandled exception.
-        agg = process.process_file(filepath, mappings, warnings)
-        assert isinstance(agg, dict)
+        with pytest.raises(UnicodeDecodeError):
+            process.process_file(filepath, mappings, warnings)
 
-
-# ---------------------------------------------------------------------------
-# process_file — BEV empty subset
-# ---------------------------------------------------------------------------
 
 class TestProcessFileNoBEV:
     def test_no_bev_rows_skips_bev_agg(self, env):
@@ -782,14 +766,8 @@ class TestConsolidateAndSaveFull:
         assert (out_dir / "monthly_totals.csv").exists()
         assert (out_dir / "fuel_by_month.csv").exists()
         assert (out_dir / "brand_by_year.csv").exists()
-        assert (out_dir / "fuel_totals.csv").exists()
         assert (out_dir / "brand_totals.csv").exists()
-        assert (out_dir / "origin_totals.csv").exists()
-        assert (out_dir / "continent_totals.csv").exists()
-        assert (out_dir / "group_totals.csv").exists()
         assert (out_dir / "color_totals.csv").exists()
-        assert (out_dir / "usage_totals.csv").exists()
-        assert (out_dir / "drive_totals.csv").exists()
         assert (out_dir / "drive_by_month.csv").exists()
         assert (out_dir / "canton_ev_by_month.csv").exists()
         assert (out_dir / "brand_bev_by_month.csv").exists()
@@ -846,7 +824,8 @@ class TestConsolidateAndSaveOptionalKeys:
         }
         process.consolidate_and_save(agg)
         df = pd.read_csv(env["out"] / "canton_ev_by_month.csv")
-        assert list(df.columns) == ["canton", "year", "month", "ev_count", "total_count"]
+        assert list(df.columns) == ["canton", "year", "month", "ev_count", "total_count", "bev_count"]
+        assert df.bev_count.equals(df.ev_count)
 
     def test_brand_bev_by_month(self, env):
         agg = {
@@ -940,9 +919,8 @@ class TestBloc:
 
     def test_china_owned_beats_origin(self, mappings):
         # China ownership is resolved first, before European/other origin: Volvo
-        # (Sweden), MG (UK) and Smart (a JV kept under Mercedes-Benz in
-        # brand_group) must all land in the China-owned bloc.
-        for brand in ["VOLVO", "POLESTAR", "MG", "SMART", "BYD", "ZEEKR",
+        # (Sweden), MG (UK) are controlled by Chinese parents. Smart is a JV.
+        for brand in ["VOLVO", "POLESTAR", "MG", "BYD", "ZEEKR",
                       "LYNK&CO", "LOTUS", "DENZA", "GAC", "BAW", "DFM"]:
             assert process.bloc(brand, mappings) == process.BLOC_CHINA_OWNED
 
@@ -989,14 +967,8 @@ class TestBloc:
 
 class TestConsolidateAndSaveSimpleTotals:
     @pytest.mark.parametrize("key,col_name", [
-        ("fuel_totals", "fuel_type"),
         ("brand_totals", "brand"),
-        ("origin_totals", "country"),
-        ("continent_totals", "continent"),
-        ("group_totals", "group"),
         ("color_totals", "color"),
-        ("usage_totals", "usage"),
-        ("drive_totals", "drive"),
     ])
     def test_each_total(self, env, key, col_name):
         agg = {
@@ -1034,25 +1006,12 @@ class TestConsolidateAndSaveMetadata:
 # ---------------------------------------------------------------------------
 
 class TestSaveWarnings:
-    def test_empty_warnings(self, env, capsys):
-        process.save_warnings(set())
-        assert "No unmapped values" in capsys.readouterr().out
-        assert not env["warnings_file"].exists()
-
-    def test_non_empty_warnings(self, env, capsys):
+    def test_clears_obsolete_warnings(self, env):
         process.save_warnings({"fuel:Unknown", "brand:XYZ"})
-        assert env["warnings_file"].exists()
-        content = env["warnings_file"].read_text()
-        assert "fuel:Unknown" in content
-        assert "brand:XYZ" in content
-        out = capsys.readouterr().out
-        assert "Unmapped: 2 values" in out
-        assert "validate.py" in out
+        assert "unmapped:fuel:Unknown" in env["warnings_file"].read_text()
+        process.save_warnings(set())
+        assert "Unknown" not in env["warnings_file"].read_text()
 
-
-# ---------------------------------------------------------------------------
-# add_model_mapping_warnings
-# ---------------------------------------------------------------------------
 
 class TestModelMappingWarnings:
     def test_warns_for_watched_high_volume_other_models(self):
@@ -1085,58 +1044,9 @@ class TestModelMappingWarnings:
 # main — orchestration
 # ---------------------------------------------------------------------------
 
-class TestMain:
-    def test_full_pipeline(self, env, capsys):
-        filepath = env["raw"] / "NEUZU_2024.txt"
-        rows = [_full_row(), _full_row(Treibstoff="UnknownFuel")]
-        _make_tsv(filepath, rows)
-
+def test_missing_archive_aborts(env):
+    current = env["raw"] / "NEUZU.txt"
+    current.write_text("Datenstand\n16.02.2017\n")
+    with pytest.raises(ValueError, match="missing raw files"):
         process.main()
-
-        out = capsys.readouterr().out
-        assert "ASTRA Data Processing" in out
-        assert "Done." in out
-        assert (env["out"] / "monthly_totals.csv").exists()
-        # Warnings file written (unknown fuel)
-        assert env["warnings_file"].exists()
-
-    def test_multiple_files_merged(self, env, capsys):
-        f1 = env["raw"] / "NEUZU_2023.txt"
-        f2 = env["raw"] / "NEUZU_2024.txt"
-        rows_2023 = [_full_row(Erstinverkehrsetzung_Jahr="2023")]
-        rows_2024 = [_full_row(Erstinverkehrsetzung_Jahr="2024")]
-        _make_tsv(f1, rows_2023)
-        _make_tsv(f2, rows_2024)
-
-        process.main()
-
-        df = pd.read_csv(env["out"] / "monthly_totals.csv")
-        years = set(df["year"].unique())
-        assert 2023 in years
-        assert 2024 in years
-
-
-# ---------------------------------------------------------------------------
-# __name__ == "__main__" guard
-# ---------------------------------------------------------------------------
-
-class TestMainGuard:
-    def test_run_as_main(self, tmp_path):
-        """Cover the ``if __name__ == '__main__'`` block — sandboxed.
-
-        The exec recomputes ROOT/RAW_DIR/OUT_DIR from __file__, so monkeypatching
-        the module attrs has no effect — it would otherwise process the real
-        1 GB data/raw and overwrite tracked outputs. Point __file__ at a tmp tree
-        with one tiny raw file so main() runs fully but in isolation.
-        """
-        (tmp_path / "scripts").mkdir()
-        raw = tmp_path / "data" / "raw"
-        raw.mkdir(parents=True)
-        (raw / "NEUZU-test.txt").write_text("Fahrzeugart\nPersonenwagen\n")
-        (tmp_path / "data" / "processed").mkdir(parents=True)
-        (tmp_path / "mappings.yaml").write_text(yaml.dump({"fuel_types": {}}))
-        fake_file = tmp_path / "scripts" / "process.py"  # -> ROOT = tmp_path
-        source = Path(process.__file__).read_text()
-        code = compile(source, process.__file__, "exec")
-        with patch("builtins.print"):
-            exec(code, {"__name__": "__main__", "__file__": str(fake_file)})
+    assert not list(env["out"].glob("*.csv"))

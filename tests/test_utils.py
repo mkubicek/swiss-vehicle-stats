@@ -1,6 +1,5 @@
 """Tests for pure utility functions across scripts."""
 
-import math
 import pandas as pd
 import pytest
 
@@ -177,6 +176,7 @@ class TestDeltaStr:
 # MG (British heritage, SAIC-owned), Smart (German heritage, Geely-JV) are all
 # China-owned but NOT China-branded; BYD is both; Tesla is neither.
 BLOC_MAP = {
+    "brand_joint_venture": {"SMART": ["Geely", "Mercedes-Benz"]},
     "brand_origin": {
         "BYD": "China", "NIO": "China",
         "VOLVO": "Sweden", "POLESTAR": "Sweden",
@@ -198,16 +198,15 @@ class TestChinaBloc:
         assert not is_china_branded("TESLA", BLOC_MAP)
 
     def test_china_owned_includes_european_badges(self):
-        for brand in ("BYD", "VOLVO", "POLESTAR", "SMART", "MG"):
+        for brand in ("BYD", "VOLVO", "POLESTAR", "MG"):
             assert is_china_owned(brand, BLOC_MAP), brand
         assert not is_china_owned("TESLA", BLOC_MAP)
         assert not is_china_owned("VW", BLOC_MAP)
 
-    def test_heritage_china_is_owned_without_explicit_entry(self):
-        # NIO has origin China but no brand_owner_country entry — the union rule
-        # still classifies it China-owned (branded ⊆ owned).
+    def test_heritage_does_not_establish_control(self):
+        assert not is_china_owned("SMART", BLOC_MAP)
         assert is_china_branded("NIO", BLOC_MAP)
-        assert is_china_owned("NIO", BLOC_MAP)
+        assert not is_china_owned("NIO", BLOC_MAP)
 
     def test_unmapped_brand_is_neither(self):
         assert not is_china_branded("FOOBAR", BLOC_MAP)

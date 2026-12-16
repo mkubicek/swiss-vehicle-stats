@@ -20,7 +20,10 @@ from matplotlib.offsetbox import TextArea, HPacker, AnnotationBbox
 from pathlib import Path
 from PIL import Image
 
+from metrics import latest_complete_month, rank_brands
+from hybrids import UNKNOWN
 from process import (
+    BLOC_CHINA_JV,
     load_mappings, is_china_owned, is_china_branded, detect_entry_month,
     ENTRY_MIN_MONTHLY, bloc, safe_map, BLOC_ORDER, BLOC_CHINA_OWNED,
     BLOC_TESLA, BLOC_VW, BLOC_EU_LEGACY, BLOC_KOREAN, BLOC_JAPANESE, BLOC_OTHER,
@@ -114,9 +117,9 @@ FALLBACK_COLORS = [
 #                 Tesla is one colour across both panels, and stays distinct from
 #                 the chrome grey (SUBTLE #94a3b8) used for annotations.
 BLOC_COLORS = {
-    "china_owned": "#dc2626",
+    "china_owned": "#f05252",
     "china_branded": "#f59e0b",
-    "tesla_ref": "#7d566f",
+    "tesla_ref": "#c38baa",
 }
 
 # Manufacturer-bloc fills for the 100%-stacked bloc strip inside
@@ -131,21 +134,16 @@ BEV_BLOC_FILL_COLORS = {
     BLOC_EU_LEGACY: "#475569",  # slate
     BLOC_KOREAN: "#8a6a3f",     # muted amber
     BLOC_JAPANESE: "#5a7d99",   # muted sky
+    BLOC_CHINA_JV: "#fda4af",
     BLOC_OTHER: "#334155",      # darkest slate
 }
-
-# Smart is a 50/50 Geely–Mercedes JV kept under Mercedes-Benz in the global
-# brand_group map; for the Geely callout on chart_china_bev_share it is counted
-# fully under Geely (stated on-chart and in METHODOLOGY.md — no fractional
-# attribution).
-CHINA_GROUP_OVERRIDES = {"SMART": "Geely"}
 
 # Powertrain-category colors for chart_china_powertrain_mix, reusing the house
 # vocabulary from chart_powertrain_absolute so categories read the same across
 # the dashboard. Collapsed categories map to their representative color.
 POWERTRAIN_MIX_COLORS = {
     "BEV": "#2563eb", "PHEV": "#60a5fa", "HEV": "#a3e635",
-    "ICE": "#6b7280", "Other": "#9ca3af",
+    "Unresolved": "#e879f9", "ICE": "#6b7280", "Other": "#9ca3af",
 }
 
 MONTH_NAMES = {
@@ -302,8 +300,8 @@ def chart_yearly_registrations():
         # Projection point
         ax.plot(proj_year, projected, marker="o", markersize=8, color="#52b788",
                 alpha=0.5, zorder=4, linestyle="none")
-        margin = projected - proj_low
-        ax.annotate(f"~{projected:,}\n±{margin:,}\n(projected)",
+        rounded = [round(v, -3) for v in (projected, proj_low, proj_high)]
+        ax.annotate(f"~{rounded[0]:,} projected\n{rounded[1]:,} – {rounded[2]:,}",
                     (proj_year, projected),
                     textcoords="offset points", xytext=(10, 0),
                     ha="left", va="center", fontsize=8, fontweight="bold",
@@ -322,22 +320,16 @@ def chart_yearly_registrations():
 
     style_chart(ax,
                 "New Passenger Car Registrations in Switzerland",
-                subtitle="Personenwagen (passenger cars) per year | Source: ASTRA/IVZ Open Data",
+                subtitle="Personenwagen (passenger cars) per year | Switzerland and Liechtenstein",
                 ylabel="Registrations")
     ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda x, _: f"{x:,.0f}"))
     ax.set_xlim(min(xticks) - 0.5, x_max + 0.5)
     ax.set_xticks(xticks)
     ax.set_xticklabels(xticklabels)
     if proj:
-        n_ref = len(proj["reference_years"])
-        excl = "\u2013".join(str(y) for y in proj["excluded_years"][:1] + proj["excluded_years"][-1:])
-        method_prefix = (
-            f"Projection: YTD \u00d7 seasonal completion factor, "
-            f"95% band from {n_ref} ref. years (excl. {excl})"
-        )
-        add_attribution(fig, prefix=method_prefix)
-    else:
-        add_attribution(fig)
+        n = len(proj.get("errors", {}))
+        ax.set_xlabel(f"Projection range uses the largest miss at this cutoff in {n} past years", color=SUBTLE)
+    ax.text(1, -.16, get_dark_attribution(), transform=ax.transAxes, ha="right", fontsize=8, color=SUBTLE)
     save_chart(fig, "yearly_registrations")
 
 
@@ -353,12 +345,12 @@ def chart_powertrain_absolute():
     yearly = yearly[yearly["year"].isin(complete_years) & (yearly["year"] >= 2016)]
 
     order = ["Petrol", "Diesel", "BEV", "PHEV", "Diesel PHEV",
-             "Hybrid (Petrol)", "Hybrid (Diesel)", "Hydrogen", "CNG", "LPG", "Other"]
+             "Hybrid (Petrol)", "Hybrid (Diesel)", UNKNOWN, "Hydrogen", "CNG", "LPG", "Other"]
     color_map = {
         "Petrol": "#6b7280", "Diesel": "#4b5563", "BEV": "#2563eb",
         "PHEV": "#60a5fa", "Diesel PHEV": "#818cf8",
         "Hybrid (Petrol)": "#a3e635", "Hybrid (Diesel)": "#65a30d",
-        "Hydrogen": "#16a34a", "CNG": "#f59e0b", "LPG": "#f97316", "Other": "#9ca3af",
+        UNKNOWN: "#e879f9", "Hydrogen": "#16a34a", "CNG": "#f59e0b", "LPG": "#f97316", "Other": "#9ca3af",
     }
 
     pivot = yearly.pivot(index="year", columns="fuel_type", values="count").fillna(0)
@@ -374,7 +366,7 @@ def chart_powertrain_absolute():
 
     style_chart(ax,
                 "New Registrations by Powertrain",
-                subtitle="Personenwagen (passenger cars) by fuel type per year | Complete years only",
+                subtitle="Personenwagen (passenger cars) by fuel, complete years | Switzerland and Liechtenstein",
                 ylabel="Registrations")
     ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda x, _: f"{x:,.0f}"))
     legend = ax.legend(loc="center left", fontsize=9, frameon=False,
@@ -386,51 +378,84 @@ def chart_powertrain_absolute():
     save_chart(fig, "powertrain_absolute")
 
 
+def annual_brand_ranks(df, years):
+    return {int(y): rank_brands(df[df.year == y].groupby("brand")["count"].sum())
+            for y in years}
+
+
 def chart_brand_rankings():
-    """Brand ranking bump chart — position over time for top brands."""
+    from matplotlib.patches import Rectangle
     path = DATA_DIR / "brand_by_year.csv"
     if not path.exists():
         print("  Skip: brand rankings (no data)")
         return
-
     df = pd.read_csv(path)
-    df = df[df["year"] >= 2016]
+    end = latest_complete_month(load_metadata())
+    years = sorted(y for y in df.year.unique() if not end or y < end.year or
+                   (y == end.year and end.month == 12))
+    columns = [(str(y), ranks, False) for y, ranks in annual_brand_ranks(df, years).items()]
+    if end and end.month < 12:
+        monthly = pd.read_csv(DATA_DIR / "brand_powertrain_by_month.csv")
+        both = annual_brand_ranks(monthly[monthly.month <= end.month], [end.year - 1, end.year])
+        span = f"Jan–{MONTH_NAMES[end.month]}" if end.month > 1 else "Jan"
+        columns.extend((f"{span}\n{year}", ranks, True) for year,ranks in both.items())
+    fig, ax = plt.subplots(figsize=(max(12, 1.36*len(columns)), 9), facecolor=BG)
+    rows = max(len(ranks[ranks["rank"] <= 10]) for _, ranks, _ in columns)
+    ax.set(xlim=(-.45,len(columns)), ylim=(rows+1.6,-1.5))
+    ax.axis("off")
+    ax.text(.5,1.06,"Top 10 Brands — Rank and Share of New Registrations",
+            ha="center",transform=ax.transAxes,fontsize=18,color=TEXT,weight="bold")
+    ax.text(.5,1.013,"New passenger cars in Switzerland and Liechtenstein | New and dropped brands relative to the preceding comparable period",
+            ha="center",transform=ax.transAxes,fontsize=10,color=SUBTLE)
+    previous = set()
+    for col, (period, ranks, ytd) in enumerate(columns):
+        if ytd and (not col or not columns[col-1][2]):
+            previous = set()
+        ax.text(col+.5,-.68,period,ha="center",va="center",color="#fbbf24" if ytd else TEXT,weight="bold")
+        leaders = ranks[ranks["rank"] <= 10]
+        current = set(leaders.brand)
+        for i, row in enumerate(leaders.itertuples()):
+            color = BRAND_COLORS.get(row.brand, SUBTLE)
+            ax.add_patch(Rectangle((col+.02,i+.03),.96,.94,color="#16212f" if ytd else "#161b22"))
+            ax.add_patch(Rectangle((col+.02,i+.03),.024,.94,color=color))
+            label = display_brand(row.brand).replace("Mercedes-Benz","Mercedes")
+            ax.text(col+.10,i+.36,label,fontsize=9,color=TEXT,weight="bold")
+            tag = "  new" if previous and row.brand not in previous else ""
+            ax.text(col+.10,i+.73,f"{row.rank}{'=' if row.tied else ''} · {row.share:.1%}{tag}",
+                    fontsize=8,color=color)
+        if previous - current:
+            ax.text(col+.1,rows+.2,"\n".join("− " + display_brand(b) for b in sorted(previous-current)),
+                    fontsize=8,va="top",color=SUBTLE)
+        previous = current
+    ax.text(1,-.02,get_dark_attribution(),transform=ax.transAxes,ha="right",color=SUBTLE,fontsize=8)
+    save_chart(fig,"brand_rankings")
 
-    top_brands = df.groupby("brand")["count"].sum().nlargest(10).index.tolist()
-    ranked = df[df["brand"].isin(top_brands)].copy()
-    ranked["rank"] = ranked.groupby("year")["count"].rank(ascending=False, method="min")
 
-    fig, ax = plt.subplots(figsize=(14, 8), facecolor=BG)
-
-    for i, brand in enumerate(top_brands):
-        brand_data = ranked[ranked["brand"] == brand].sort_values("year")
-        color = BRAND_COLORS.get(brand, FALLBACK_COLORS[i % len(FALLBACK_COLORS)])
-        label = display_brand(brand)
-        ax.plot(brand_data["year"], brand_data["rank"], marker="o", linewidth=2.5,
-                color=color, markersize=7, zorder=3)
-        if not brand_data.empty:
-            last = brand_data.iloc[-1]
-            ax.annotate(label, (last["year"], last["rank"]),
-                        textcoords="offset points", xytext=(8, 0),
-                        fontsize=9, fontweight="bold", color=color, va="center")
-
-    ax.invert_yaxis()
-    ax.set_yticks(range(1, 11))
-    ax.set_yticklabels([f"#{i}" for i in range(1, 11)])
-    style_chart(ax,
-                "Top 10 Brand Rankings Over Time",
-                subtitle="Personenwagen (passenger cars) ranked by annual registration volume",
-                ylabel="Position")
-    ax.set_xlabel("")
-    all_years = sorted(ranked["year"].unique())
-    ax.set_xticks(all_years)
-    ax.set_xticklabels([str(int(y)) for y in all_years])
-    ax.grid(axis="x", alpha=0.2, color=GRID_COLOR, linestyle="--")
-    add_attribution(fig)
-    save_chart(fig, "brand_rankings")
+def write_frames(name, frames, **extra):
+    CHART_DIR.mkdir(parents=True, exist_ok=True)
+    data = {"frames": frames, **extra}
+    (CHART_DIR / f"{name}.json").write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False))
 
 
-def chart_ev_wave():
+def brand_frames(df, cumulative=False):
+    matrix = df.pivot_table(index=["year","month"], columns="brand", values="bev_count",
+                            aggfunc="sum", fill_value=0).sort_index()
+    values = matrix.cumsum() if cumulative else matrix.rolling(12, min_periods=1).sum()
+    frames = []
+    for (y, m), row in values.iterrows():
+        top = [(b, int(n)) for b,n in row.nlargest(10).items() if n > 0]
+        if top:
+            frames.append(((int(y), int(m)), top))
+    return frames
+
+
+def export_brands(name, frames):
+    write_frames(name, [dict(month=f"{y}-{m:02d}",
+                        rows=[[display_brand(b), n, BRAND_COLORS.get(b, "#94a3b8")] for b,n in top])
+                        for (y,m), top in frames])
+
+
+def chart_ev_wave(render_gif=True):
     """Animated choropleth: EV share by canton over time with national sparkline."""
     path = DATA_DIR / "canton_ev_by_month.csv"
     if not path.exists() or not GEOJSON_PATH.exists():
@@ -465,21 +490,28 @@ def chart_ev_wave():
 
     # Precompute all frames
     frames_data = []
+    web = []
     sparkline_data = []
     for y, m in target_months:
         trl = trailing_months(y, m, 12)
         canton_shares = {}
+        rows = []
         for c in all_cantons:
             ev = sum(canton_lookup.get((c, ty, tm), (0, 0))[0] for ty, tm in trl)
             tot = sum(canton_lookup.get((c, ty, tm), (0, 0))[1] for ty, tm in trl)
+            rows.append([c,ev,tot])
             canton_shares[c] = (ev / tot * 100) if tot > 0 else 0
         nat_ev = sum(nat_lookup.get((ty, tm), (0, 0))[0] for ty, tm in trl)
         nat_tot = sum(nat_lookup.get((ty, tm), (0, 0))[1] for ty, tm in trl)
         nat_pct = (nat_ev / nat_tot * 100) if nat_tot > 0 else 0
+        web.append(dict(month=f"{y}-{m:02d}", rows=rows, national=[nat_ev,nat_tot]))
         sparkline_data.append(nat_pct)
         frames_data.append(((y, m), canton_shares, nat_pct))
 
     wave_max = max(max(cd.values()) for _, cd, _ in frames_data)
+    write_frames("ev_wave", web, maximum=max(35,wave_max))
+    if not render_gif:
+        return
     wave_norm = mcolors.Normalize(vmin=0, vmax=max(wave_max, 35))
     attribution = get_dark_attribution()
 
@@ -496,13 +528,13 @@ def chart_ev_wave():
         fig.text(0.30, 0.91, "BEV Share of New Car Registrations by Canton",
                  ha="center", va="top", fontsize=16, fontweight="bold", color=TEXT)
         fig.text(0.30, 0.88,
-                 "Fully electric (BEV) as % of new Personenwagen (passenger car) registrations | 12-month trailing average",
+                 "Fully electric (BEV) share of new passenger cars in 26 cantons | Excludes FL, M, A, P and BA",
                  ha="center", va="top", fontsize=8, color=SUBTLE)
         fig.text(0.82, 0.97, f"{nat_pct:.1f}%", ha="center", va="top",
                  fontsize=36, fontweight="bold", color="#52b788")
-        fig.text(0.82, 0.90, "National BEV %", ha="center", va="top",
+        fig.text(0.82, 0.90, "Switzerland and Liechtenstein", ha="center", va="top",
                  fontsize=11, fontweight="bold", color=TEXT)
-        fig.text(0.82, 0.87, "12-month trailing average", ha="center", va="top",
+        fig.text(0.82, 0.87, "Trailing 12-month BEV share", ha="center", va="top",
                  fontsize=9, color=SUBTLE)
 
         # Map
@@ -591,7 +623,32 @@ MODEL_ARTIFACTS = {"TOYOTA GR"}
 MODEL_RACE_START_YEAR = 2020
 
 
-def chart_model_race():
+def model_race_frames(df):
+    """Compute rolling changes once for the GIF and interactive views."""
+    key = "model_id" if "model_id" in df else "model"
+    labels = df.set_index(key, drop=False)["model"].to_dict()
+    df = df[~df.model.isin(MODEL_ARTIFACTS)].copy()
+    df["period"] = pd.PeriodIndex.from_fields(year=df.year, month=df.month, freq="M")
+    series = df.pivot_table(index="period", columns=key, values="count", aggfunc="sum", fill_value=0)
+    if series.empty:
+        return []
+    sums = series.reindex(pd.period_range(series.index.min(), series.index.max(), freq="M"),
+                          fill_value=0).rolling(12).sum()
+    frames = []
+    for month, delta in sums.diff(12).dropna().iterrows():
+        if month.year < MODEL_RACE_START_YEAR:
+            continue
+        def rows(changes):
+            return [(labels[k], int(sums.at[month,k]), int(sums.at[month-12,k]), int(change))
+                    for k,change in changes.items()]
+        up = rows(delta[delta>0].nlargest(12))
+        down = rows(delta[delta<0].nsmallest(12))
+        if up and down:
+            frames.append(((month.year,month.month), up, down))
+    return frames
+
+
+def chart_model_race(render_gif=True):
     """Animated dual-panel race: largest year-over-year model gains and losses, by month.
 
     Same layout as the static climbers chart (two stacked panels, names left,
@@ -614,57 +671,17 @@ def chart_model_race():
         print("  Skip: model_race (empty data)")
         return
 
-    # groupby (not set_index) so any future duplicate (model, year, month) —
-    # e.g. one model under two brand spellings in a month — collapses to a
-    # scalar instead of making lookup.get() return a Series and crashing the
-    # delta sort. Today the key is unique; this keeps it that way defensively.
-    lookup = df.groupby(["model", "year", "month"])["count"].sum()
-    all_models = [m for m in df["model"].unique() if m not in MODEL_ARTIFACTS]
-
-    months_present = sorted({(int(y), int(m)) for y, m in df[["year", "month"]].values})
-    # Each frame's YoY delta needs 24 months of preceding data (12 current +
-    # 12 prior). MODEL_RACE_START_YEAR focuses on the meaningful era; data
-    # goes back to 2016 so prior windows are populated.
-    target_months = [(y, m) for (y, m) in months_present if y >= MODEL_RACE_START_YEAR]
-
-    # First pass: per-frame climbers/fallers + global max for fixed x-axis
-    # across all frames (AGENTS.md GIF rule — locked axes prevent jumping).
-    TOP_N = 12
-    all_frame_data = []
-    global_max = 0
-    for (y, m) in target_months:
-        cur_months = trailing_months(y, m, 12)
-        py, pm = cur_months[-1]
-        pm -= 1
-        if pm == 0:
-            pm = 12
-            py -= 1
-        prior_months = trailing_months(py, pm, 12)
-
-        deltas = []
-        for model in all_models:
-            cur_sum = sum(lookup.get((model, ty, tm), 0) for ty, tm in cur_months)
-            prior_sum = sum(lookup.get((model, ty, tm), 0) for ty, tm in prior_months)
-            deltas.append((model, cur_sum, prior_sum, cur_sum - prior_sum))
-
-        # Filter by sign before taking top-N. Without this, frames where
-        # fewer than TOP_N models actually decline would render weak gains
-        # as "fallers" with a "−" label — fabricating losses from positive
-        # deltas. Same for climbers if all-decline scenario ever arises.
-        climber_pool = sorted([r for r in deltas if r[3] > 0], key=lambda r: -r[3])
-        faller_pool = sorted([r for r in deltas if r[3] < 0], key=lambda r: r[3])
-        climbers = climber_pool[:TOP_N]
-        fallers = faller_pool[:TOP_N]
-
-        if climbers and fallers:
-            frame_max = max(climbers[0][3], abs(fallers[0][3]))
-            global_max = max(global_max, frame_max)
-            all_frame_data.append(((y, m), climbers, fallers))
-
+    all_frame_data = model_race_frames(df)
     if not all_frame_data:
         print("  Skip: model_race (no frames)")
         return
 
+    write_frames("model_race", [dict(month=f"{y}-{m:02d}",
+                 rows=[[display_model(k), n, past, change] for k,n,past,change in up + down])
+                 for (y,m),up,down in all_frame_data])
+    if not render_gif:
+        return
+    global_max = max(abs(row[-1]) for _,up,down in all_frame_data for row in up + down)
     CLIMB_COLOR = "#4ade80"
     FALL_COLOR = "#fb7185"
     PAD = 1.35
@@ -737,7 +754,7 @@ def chart_model_race():
         fig.text(0.50, 0.925, "Fastest-Growing & Declining Car Models in Switzerland",
                  ha="center", va="top", fontsize=14, fontweight="bold", color=TEXT)
         fig.text(0.50, 0.900,
-                 "Year-over-year change in trailing 12-month new Personenwagen (passenger car) registrations",
+                 "Year-over-year change in trailing 12-month passenger car registrations | Switzerland and Liechtenstein",
                  ha="center", va="top", fontsize=8, color=SUBTLE)
 
         fig.subplots_adjust(top=0.84, bottom=0.05, left=0.14, right=0.82, hspace=0.30)
@@ -765,7 +782,7 @@ def chart_model_race():
     print(f"  Saved: model_race.gif ({size_mb:.1f} MB)")
 
 
-def chart_ev_race():
+def chart_ev_race(render_gif=True):
     """Animated bar chart race: top 10 BEV brands by trailing 12-month registrations."""
     path = DATA_DIR / "brand_bev_by_month.csv"
     if not path.exists():
@@ -774,34 +791,15 @@ def chart_ev_race():
 
     df = pd.read_csv(path)
 
-    # Build lookup: (brand, year, month) -> bev_count
-    bev_lookup = {}
-    for _, row in df.iterrows():
-        bev_lookup[(row["brand"], int(row["year"]), int(row["month"]))] = int(row["bev_count"])
-
-    all_brands = df["brand"].unique().tolist()
-    years = sorted(df["year"].unique())
-    target_months = [(y, m) for y in range(min(years), max(years) + 1)
-                     for m in range(1, 13)
-                     if any(bev_lookup.get((b, y, m)) for b in all_brands[:5])]
-
     attribution = get_dark_attribution()
-
-    # Precompute all frames to find global max for fixed x-axis
-    all_frame_data = []
-    global_max = 0
-    for y, m in target_months:
-        trl = trailing_months(y, m, 12)
-        brand_totals = {}
-        for brand in all_brands:
-            total = sum(bev_lookup.get((brand, ty, tm), 0) for ty, tm in trl)
-            if total > 0:
-                brand_totals[brand] = total
-        top10 = sorted(brand_totals.items(), key=lambda x: x[1], reverse=True)[:10]
-        if top10:
-            global_max = max(global_max, top10[0][1])
-        all_frame_data.append(((y, m), top10))
-
+    all_frame_data = brand_frames(df, cumulative=False)
+    if not all_frame_data:
+        print("  Skip: ev_race (no frames)")
+        return
+    export_brands("ev_race", all_frame_data)
+    if not render_gif:
+        return
+    global_max = max(top[0][1] for _,top in all_frame_data)
     fixed_xlim = global_max * 1.18
     images = []
 
@@ -816,7 +814,7 @@ def chart_ev_race():
         ax.set_facecolor(BG)
 
         bar_colors = [BRAND_COLORS.get(b, FALLBACK_COLORS[j % len(FALLBACK_COLORS)]) for j, b in enumerate(brands)]
-        bars = ax.barh(range(len(brands)), counts, color=bar_colors, height=0.7, edgecolor="none")
+        ax.barh(range(len(brands)), counts, color=bar_colors, height=0.7, edgecolor="none")
 
         for j, (brand, count) in enumerate(zip(brands, counts)):
             ax.text(count + global_max * 0.01, j, f" {count:,}",
@@ -838,7 +836,7 @@ def chart_ev_race():
         fig.text(0.50, 0.92, "Top 10 BEV Brands — Trailing 12-Month Registrations",
                  ha="center", va="top", fontsize=14, fontweight="bold", color=TEXT)
         fig.text(0.50, 0.895,
-                 "Fully electric (BEV) new Personenwagen (passenger cars) only",
+                 "Fully electric (BEV) new passenger cars | Switzerland and Liechtenstein",
                  ha="center", va="top", fontsize=8, color=SUBTLE)
 
         fig.subplots_adjust(top=0.85, bottom=0.08, left=0.18, right=0.92)
@@ -852,7 +850,7 @@ def chart_ev_race():
         buf.seek(0)
         images.append(Image.open(buf).copy())
         if (i + 1) % 24 == 0:
-            print(f"    ev_race: frame {i + 1}/{len(target_months)}")
+            print(f"    ev_race: frame {i + 1}/{len(all_frame_data)}")
 
     if not images:
         print("  Skip: ev_race (no frames)")
@@ -868,7 +866,7 @@ def chart_ev_race():
     print(f"  Saved: ev_race.gif ({size_mb:.1f} MB)")
 
 
-def chart_brand_race():
+def chart_brand_race(render_gif=True):
     """Animated bar chart race: top 10 BEV brands by cumulative registrations since data start."""
     path = DATA_DIR / "brand_bev_by_month.csv"
     if not path.exists():
@@ -877,31 +875,16 @@ def chart_brand_race():
 
     df = pd.read_csv(path)
 
-    # Build lookup: (brand, year, month) -> bev_count
-    bev_lookup = {}
-    for _, row in df.iterrows():
-        bev_lookup[(row["brand"], int(row["year"]), int(row["month"]))] = int(row["bev_count"])
-
-    all_brands = df["brand"].unique().tolist()
-    years = sorted(df["year"].unique())
-    target_months = [(y, m) for y in range(min(years), max(years) + 1)
-                     for m in range(1, 13)
-                     if any(bev_lookup.get((b, y, m)) for b in all_brands[:5])]
-
     attribution = get_dark_attribution()
-    start_year = min(years)
-
-    # Precompute cumulative totals per frame
-    cumulative = {b: 0 for b in all_brands}
-    all_frame_data = []
-    for y, m in target_months:
-        # Add this month's counts to running totals
-        for brand in all_brands:
-            cumulative[brand] += bev_lookup.get((brand, y, m), 0)
-        top10 = sorted(((b, c) for b, c in cumulative.items() if c > 0),
-                        key=lambda x: x[1], reverse=True)[:10]
-        all_frame_data.append(((y, m), top10))
-
+    all_frame_data = brand_frames(df, cumulative=True)
+    if not all_frame_data:
+        print("  Skip: brand_race (no frames)")
+        return
+    export_brands("brand_race", all_frame_data)
+    if not render_gif:
+        return
+    global_max = max(top[0][1] for _,top in all_frame_data)
+    start_year = int(df.year.min())
     images = []
 
     for i, ((y, m), top10) in enumerate(all_frame_data):
@@ -910,13 +893,13 @@ def chart_brand_race():
 
         brands = [b for b, _ in reversed(top10)]
         counts = [c for _, c in reversed(top10)]
-        frame_max = counts[-1]  # leader is last (reversed order)
+        frame_max = global_max
 
         fig, ax = plt.subplots(figsize=(14, 8), facecolor=BG)
         ax.set_facecolor(BG)
 
         bar_colors = [BRAND_COLORS.get(b, FALLBACK_COLORS[j % len(FALLBACK_COLORS)]) for j, b in enumerate(brands)]
-        bars = ax.barh(range(len(brands)), counts, color=bar_colors, height=0.7, edgecolor="none")
+        ax.barh(range(len(brands)), counts, color=bar_colors, height=0.7, edgecolor="none")
 
         for j, (brand, count) in enumerate(zip(brands, counts)):
             ax.text(count + frame_max * 0.01, j, f" {count:,}",
@@ -938,7 +921,7 @@ def chart_brand_race():
         fig.text(0.50, 0.92, f"Top 10 BEV Brands — Total Registrations Since {start_year}",
                  ha="center", va="top", fontsize=14, fontweight="bold", color=TEXT)
         fig.text(0.50, 0.895,
-                 "Fully electric (BEV) new Personenwagen (passenger cars) | Source: ASTRA/IVZ Open Data",
+                 "Fully electric (BEV) new passenger cars | Switzerland and Liechtenstein",
                  ha="center", va="top", fontsize=8, color=SUBTLE)
 
         fig.subplots_adjust(top=0.85, bottom=0.08, left=0.18, right=0.92)
@@ -952,7 +935,7 @@ def chart_brand_race():
         buf.seek(0)
         images.append(Image.open(buf).copy())
         if (i + 1) % 24 == 0:
-            print(f"    brand_race: frame {i + 1}/{len(target_months)}")
+            print(f"    brand_race: frame {i + 1}/{len(all_frame_data)}")
 
     if not images:
         print("  Skip: brand_race (no frames)")
@@ -966,6 +949,17 @@ def chart_brand_race():
                    duration=durations, loop=0, optimize=True)
     size_mb = out.stat().st_size / (1024 * 1024)
     print(f"  Saved: brand_race.gif ({size_mb:.1f} MB)")
+
+
+EV_TASTE_MONTHS = 36
+
+
+def location_quotients(counts):
+    totals = counts.sum(axis=1).replace(0, np.nan)
+    reference = counts.sum() / counts.to_numpy().sum()
+    local = counts.div(totals, axis=0)
+    margin = 1.96 * np.sqrt((local*(1-local)).div(totals, axis=0))
+    return local.div(reference), (local - reference).abs() <= margin
 
 
 def chart_ev_taste():
@@ -984,49 +978,29 @@ def chart_ev_taste():
     valid_cantons = set(cantons_geo["id"].tolist())
     df = df[df["canton"].isin(valid_cantons)]
 
-    # Top 6 BEV brands nationally
-    brand_totals = df.groupby("brand")["bev_count"].sum()
-    top_brands = brand_totals.nlargest(6).index.tolist()
-
-    # Compute LQ: (brand_share_in_canton) / (brand_share_nationally)
-    df_top = df[df["brand"].isin(top_brands)]
-    national_total = df_top["bev_count"].sum()
-    national_by_brand = df_top.groupby("brand")["bev_count"].sum()
-
-    canton_totals = df_top.groupby("canton")["bev_count"].sum()
-    canton_brand = df_top.groupby(["canton", "brand"])["bev_count"].sum().reset_index()
-
-    lq_rows = []
-    for _, row in canton_brand.iterrows():
-        c, b, count = row["canton"], row["brand"], row["bev_count"]
-        ct = canton_totals.get(c, 0)
-        nt = national_by_brand.get(b, 0)
-        if ct > 0 and nt > 0 and national_total > 0:
-            canton_share = count / ct
-            national_share = nt / national_total
-            lq = canton_share / national_share
-            lq_rows.append({"canton": c, "brand": b, "lq": lq})
-
-    lq_df = pd.DataFrame(lq_rows)
-    if lq_df.empty:
+    if df.empty:
         print("  Skip: ev_taste (insufficient data)")
         return
-
-    pivot = lq_df.pivot(index="canton", columns="brand", values="lq").fillna(0)
-    pivot = pivot[top_brands]
-
-    # Sort cantons by mean LQ for visual grouping
-    pivot = pivot.loc[pivot.mean(axis=1).sort_values(ascending=False).index]
+    periods = pd.PeriodIndex.from_fields(year=df.year, month=df.month, freq="M")
+    end = latest_complete_month(load_metadata()) or periods.max()
+    start = end - (EV_TASTE_MONTHS - 1)
+    recent = df[(periods >= start) & (periods <= end)]
+    counts = recent.pivot_table(index="canton", columns="brand", values="bev_count",
+                                aggfunc="sum", fill_value=0).reindex(sorted(valid_cantons),fill_value=0)
+    top_brands = counts.sum().nlargest(6).index.tolist()
+    ratios, uncertain = location_quotients(counts)
+    pivot = ratios[top_brands]
+    ambiguous = uncertain[top_brands]
 
     # Plot
     fig, ax = plt.subplots(figsize=(12, 14), facecolor=BG)
     ax.set_facecolor(BG)
 
     lq_cmap = mcolors.LinearSegmentedColormap.from_list("lq",
-        ["#1e3a5f", "#0d1117", "#2d1b00", "#8b4000", "#ff6600"], N=256)
+        ["#115e91", "#17354b", "#151d28", "#994913", "#ff8a33"], N=256)
     norm = mcolors.TwoSlopeNorm(vmin=0, vcenter=1.0, vmax=max(3.0, pivot.max().max()))
 
-    im = ax.imshow(pivot.values, cmap=lq_cmap, norm=norm, aspect="auto")
+    im = ax.imshow(pivot.mask(ambiguous,1).values, cmap=lq_cmap, norm=norm, aspect="auto")
 
     # Labels
     ax.set_xticks(range(len(top_brands)))
@@ -1041,24 +1015,27 @@ def chart_ev_taste():
     for row_i in range(pivot.shape[0]):
         for col_i in range(pivot.shape[1]):
             val = pivot.iloc[row_i, col_i]
-            color = "black" if val > 1.5 else TEXT
-            ax.text(col_i, row_i, f"{val:.2f}", ha="center", va="center",
+            color = "black" if val > 2.4 else TEXT
+            label = "–" if pd.isna(val) else "≈" if ambiguous.iloc[row_i,col_i] else f"{val:.2f}"
+            ax.text(col_i, row_i, label, ha="center", va="center",
                     fontsize=8, color=color, fontweight="bold" if abs(val - 1) > 0.3 else "normal")
 
     # Colorbar
     cbar = fig.colorbar(im, ax=ax, shrink=0.5, pad=0.04)
-    cbar.set_label("Location Quotient (1.0 = national average)", fontsize=9, color=TEXT, labelpad=10)
+    cbar.set_label("Location Quotient (1.0 = 26-canton average)", fontsize=9, color=TEXT, labelpad=10)
     cbar.ax.yaxis.set_tick_params(color=TEXT)
     plt.setp(cbar.ax.yaxis.get_ticklabels(), color=TEXT, fontsize=8)
 
-    fig.text(0.50, 0.97, "Geography of EV Taste", ha="center", va="top",
+    fig.text(0.50, 0.97, "Top 6 BEV Brands by Canton — Location Quotient", ha="center", va="top",
              fontsize=18, fontweight="bold", color=TEXT)
     fig.text(0.50, 0.945,
-             "Location Quotient for top 6 BEV brands by canton | LQ > 1.0 = overrepresented vs national average",
+             f"Fully electric (BEV) passenger cars in 26 cantons, excluding FL and special codes | {start.strftime('%b %Y')} to {end.strftime('%b %Y')}",
              ha="center", va="top", fontsize=9, color=SUBTLE)
 
+    ax.text(.5,-.015,"≈  95% approximate interval includes 1.0     ·     –  No denominator",
+            ha="center", va="top", transform=ax.transAxes, fontsize=9, color=SUBTLE)
     # Attribution anchored to bottom of axes (works with bbox_inches="tight")
-    ax.text(1.15, -0.03, get_dark_attribution(), transform=ax.transAxes,
+    ax.text(1.15, -0.055, get_dark_attribution(), transform=ax.transAxes,
             ha="right", va="top", fontsize=8, color="#64748b", style="italic")
 
     CHART_DIR.mkdir(parents=True, exist_ok=True)
@@ -1075,8 +1052,7 @@ def china_bev_share_series(df: pd.DataFrame, mappings: dict, start=(2019, 1)) ->
     Input: brand_bev_by_month (year, month, brand, bev_count). Returns a
     DataFrame [year, month, owned, branded, tesla] where each column is the
     T12M bloc registrations divided by T12M total BEV registrations (fractions
-    in [0, 1]). China-branded ⊆ China-owned by construction, so branded ≤ owned
-    at every point. Months before `start`, and any month whose trailing window
+    in [0, 1]). Months before `start`, and any month whose trailing window
     has zero BEV registrations, are omitted.
     """
     cols = ["year", "month", "owned", "branded", "tesla"]
@@ -1171,14 +1147,10 @@ def chart_china_bev_share():
     strip = {b: np.array(v) for b, v in strip.items()}
 
     # --- Geely callout: Geely group's T12M share of all BEV at the latest month.
-    # Reuses the group attribution (incl. CHINA_GROUP_OVERRIDES so Smart counts
-    # fully under Geely). Computed, never hardcoded; skipped if Geely has no volume.
     group_map = mappings.get("brand_group", {})
 
     def group_of(brand):
-        b = str(brand).strip().upper()
-        if b in CHINA_GROUP_OVERRIDES:
-            return CHINA_GROUP_OVERRIDES[b]
+        str(brand).strip().upper()
         return safe_map(brand, group_map, default="Other")
 
     group_records = [(r.year, r.month, group_of(r.brand), int(r.bev_count))
@@ -1209,9 +1181,11 @@ def chart_china_bev_share():
     ax_top.plot(xs, tesla, color=BLOC_COLORS["tesla_ref"], linewidth=1.3,
                 alpha=0.85, zorder=2)
     ax_top.plot(xs, branded, color=BLOC_COLORS["china_branded"], linewidth=2.2, zorder=3)
+    if BLOC_CHINA_JV in strip:
+        ax_top.plot(xs, owned + strip[BLOC_CHINA_JV], color="#fda4af", linewidth=1.3, linestyle="--")
     ax_top.plot(xs, owned, color=BLOC_COLORS["china_owned"], linewidth=3.2, zorder=4)
 
-    top_max = float(np.nanmax([owned.max(), tesla.max()]))
+    top_max = float(np.nanmax([owned.max(), tesla.max(), branded.max(), (owned+strip.get(BLOC_CHINA_JV,0)).max()]))
 
     # Crossover marker: subtle drop-line + dot + small two-line label.
     if crossover_i is not None:
@@ -1223,27 +1197,26 @@ def chart_china_bev_share():
                     color=BLOC_COLORS["china_owned"], zorder=5)
         # Label to the left of the tick so it clears the right-edge callouts.
         ax_top.annotate(f"China-owned passes\nTesla · {MONTH_NAMES[cmo]} {cyr}",
-                        (cx, cy), textcoords="offset points", xytext=(-8, 12),
+                        (cx, cy), textcoords="offset points", xytext=(-8, 32),
                         ha="right", va="bottom", fontsize=7, color=SUBTLE,
                         linespacing=1.2)
 
     label_x = xs[-1] + timedelta(days=25)
-    for value, text, color in [
+    labels = [
         (owned[-1], f"China-owned {owned[-1]:.1f}%", BLOC_COLORS["china_owned"]),
         (tesla[-1], f"Tesla {tesla[-1]:.1f}%", BLOC_COLORS["tesla_ref"]),
         (branded[-1], f"China-branded {branded[-1]:.1f}%", BLOC_COLORS["china_branded"]),
-    ]:
-        ax_top.annotate(text, (label_x, value), va="center", ha="left",
+    ]
+    positions = _declutter([item[0] for item in labels], min_gap=max(2, top_max*.06))
+    for y_pos, (value, text, color) in zip(positions,labels):
+        if y_pos != value:
+            ax_top.plot([xs[-1], label_x],[value,y_pos],color=color,linewidth=.8)
+        ax_top.annotate(text, (label_x, y_pos), va="center", ha="left",
                         fontsize=9, fontweight="bold", color=color)
 
-    # Geely callout, anchored beneath the China-owned end label. Short first
-    # line — it is the widest right-edge element and sets the label margin.
     if geely_latest > 0:
-        ax_top.annotate(
-            f"Geely alone: {geely_share:.1f}% of the {owned[-1]:.1f}%\n"
-            f"(Volvo, Polestar, Smart, Zeekr)",
-            (label_x, owned[-1]), textcoords="offset points", xytext=(0, -13),
-            va="top", ha="left", fontsize=7, color=SUBTLE, linespacing=1.25)
+        ax_top.text(.985,.93,f"Geely brands · {geely_share:.1f}% of all BEVs",
+                    transform=ax_top.transAxes,ha="right",va="top",fontsize=9,color=TEXT)
 
     ax_top.set_ylim(0, top_max * 1.18)
     ax_top.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{v:.0f}%"))
@@ -1257,14 +1230,14 @@ def chart_china_bev_share():
 
     # --- Bottom: compressed 100% manufacturer-bloc strip (displacement view) ---
     ax_bot.set_facecolor(BG)
-    labelled = {BLOC_CHINA_OWNED, BLOC_VW, BLOC_EU_LEGACY, BLOC_TESLA}
+    labelled = {BLOC_CHINA_JV, BLOC_CHINA_OWNED, BLOC_VW, BLOC_EU_LEGACY, BLOC_TESLA}
     baseline = np.zeros(len(xs))
     strip_anchors, strip_meta = [], []
     for b in bloc_order:
         top = baseline + strip[b]
         alpha = 1.0 if b == BLOC_CHINA_OWNED else 0.6
         ax_bot.fill_between(xs, baseline, top, color=BEV_BLOC_FILL_COLORS[b],
-                            alpha=alpha, linewidth=0.3, edgecolor=BG)
+                            alpha=alpha, linewidth=0.3, edgecolor=BG, hatch="///" if b == BLOC_CHINA_JV else None)
         if b in labelled:
             strip_anchors.append((baseline[-1] + top[-1]) / 2)
             strip_meta.append((b, strip[b][-1], BEV_BLOC_FILL_COLORS[b]))
@@ -1276,13 +1249,13 @@ def chart_china_bev_share():
     for y_pos, (b, sh, color) in sorted(
             zip(_declutter(strip_anchors, min_gap=13), strip_meta), key=lambda t: t[0]):
         weight = "bold" if b == BLOC_CHINA_OWNED else "normal"
-        ax_bot.annotate(f"{b} {sh:.0f}%", (strip_label_x, y_pos), va="center",
-                        ha="left", fontsize=7, fontweight=weight, color=color)
+        ax_bot.annotate(f"{b} {sh:.1f}%", (strip_label_x, y_pos), va="center",
+                        ha="left", fontsize=7, fontweight=weight, color=TEXT if weight=="normal" else color)
 
     ax_bot.set_ylim(0, 100)
     ax_bot.set_yticks([0, 50, 100])
     ax_bot.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{v:.0f}%"))
-    ax_bot.set_title("Whose share is it? — 100% of BEV registrations by manufacturer bloc",
+    ax_bot.set_title("BEV Share by Manufacturer Bloc",
                      loc="left", fontsize=9.5, color=SUBTLE, pad=4)
     for spine in ("top", "right"):
         ax_bot.spines[spine].set_visible(False)
@@ -1293,7 +1266,7 @@ def chart_china_bev_share():
     # Every year on the shared X-axis; modest right pad — the end labels start
     # just past the data and overflow the axes (bbox_inches="tight" keeps them).
     years = sorted({d.year for d in xs})
-    ax_bot.set_xticks([date(y, 1, 1) for y in years])
+    ax_bot.set_xticks([max(xs[0],date(y, 1, 1)) for y in years])
     ax_bot.set_xticklabels([str(y) for y in years])
     ax_bot.set_xlim(xs[0], xs[-1] + timedelta(days=300))
 
@@ -1301,14 +1274,13 @@ def chart_china_bev_share():
     fig.text(0.5, 0.975, "Chinese-Owned Brands — Share of New BEV Registrations in Switzerland",
              ha="center", va="top", fontsize=15.5, fontweight="bold", color=TEXT)
     fig.text(0.5, 0.938,
-             "Trailing 12-month share of fully electric (BEV) Personenwagen (passenger cars) registrations | Source: ASTRA/IVZ Open Data",
+             "Trailing 12-month share of fully electric (BEV) Personenwagen (passenger cars) registrations | Switzerland and Liechtenstein",
              ha="center", va="top", fontsize=9, color=SUBTLE)
     fig.text(0.5, 0.911,
-             "China-owned = ultimate controlling shareholder in China (incl. MG/SAIC, Volvo & Polestar & Lotus/Geely, Smart/Geely-Mercedes JV) · "
-             "China-branded = Chinese brand heritage (BYD, XPeng, Zeekr, NIO, …)",
+             "Chinese control excludes Smart. The dashed pink line adds the Mercedes–Geely joint venture. Brand heritage is shown separately.",
              ha="center", va="top", fontsize=7.5, color="#94a3b8")
     fig.text(0.5, 0.892,
-             "Classified by ownership, not production location · Recent months subject to Nachmeldungen (late reports)",
+             "Current ownership applied across all years · Manufacturing location is independent",
              ha="center", va="top", fontsize=7.5, color="#94a3b8")
 
     fig.subplots_adjust(top=0.86, bottom=0.08, left=0.07, right=0.88, hspace=0.18)
@@ -1375,9 +1347,9 @@ POWERTRAIN_COLLAPSE = {
     "BEV": "BEV",
     "PHEV": "PHEV", "Diesel PHEV": "PHEV",
     "Hybrid (Petrol)": "HEV", "Hybrid (Diesel)": "HEV",
-    "Petrol": "ICE", "Diesel": "ICE",
+    UNKNOWN: "Unresolved", "Petrol": "ICE", "Diesel": "ICE",
 }
-POWERTRAIN_MIX_ORDER = ["BEV", "PHEV", "HEV", "ICE", "Other"]
+POWERTRAIN_MIX_ORDER = ["BEV", "PHEV", "HEV", "ICE", "Unresolved", "Other"]
 
 # chart_china_powertrain_mix's x-axis starts at the first month whose T12M total
 # reaches this fraction of the series peak. China-branded volume sat near zero
@@ -1523,8 +1495,8 @@ def chart_china_powertrain_mix():
         meta.append((c, vals[-1], POWERTRAIN_MIX_COLORS[c]))
         baseline = top
 
-    y_max = float(baseline[-1]) if len(baseline) else 1
-    ys = _declutter(anchors, min_gap=y_max * 0.05)
+    y_max = float(baseline.max()) if len(baseline) else 1
+    ys = _declutter(anchors, min_gap=y_max * 0.055)
     label_x = xs[-1] + timedelta(days=18)
     for y_pos, (c, val, color) in sorted(zip(ys, meta), key=lambda t: t[0]):
         ax_top.annotate(f"{c} · {int(val):,}", (label_x, y_pos), va="center",
@@ -1575,7 +1547,7 @@ def chart_china_powertrain_mix():
     ax_bot.grid(axis="y", alpha=0.2, color=GRID_COLOR, linestyle="--")
 
     years = sorted({d.year for d in xs})
-    ax_bot.set_xticks([date(y, 1, 1) for y in years])
+    ax_bot.set_xticks([max(xs[0],date(y, 1, 1)) for y in years])
     ax_bot.set_xticklabels([str(y) for y in years])
     # Right pad proportional to the (volume-floored, variable-length) window;
     # the end labels start just past the data and overflow the axes.
@@ -1585,10 +1557,10 @@ def chart_china_powertrain_mix():
     fig.text(0.5, 0.975, "Chinese Brands — Swiss Registrations by Powertrain",
              ha="center", va="top", fontsize=15.5, fontweight="bold", color=TEXT)
     fig.text(0.5, 0.938,
-             "Trailing 12-month Personenwagen (passenger cars) registrations of China-branded marques, all powertrains | Source: ASTRA/IVZ Open Data",
+             "Trailing 12-month Personenwagen (passenger cars) registrations of China-branded marques, all powertrains | Switzerland and Liechtenstein",
              ha="center", va="top", fontsize=9, color=SUBTLE)
     fig.text(0.5, 0.909,
-             "China-branded only (excl. Chinese-owned European marques like Volvo, MG) · Extended-range EVs (EREV) classified as PHEV · Pre-2022 PHEV/HEV split approximate (CO2 fallback)",
+             "Chinese brand heritage · Range extenders count as plug-in hybrids (PHEV) · Unresolved hybrids are shown separately",
              ha="center", va="top", fontsize=7.5, color="#94a3b8")
     fig.text(0.5, 0.888,
              f"▲ market entry (first month ≥{ENTRY_MIN_MONTHLY} BEV, brands ≥{ENTRY_MARKER_MIN_CUMULATIVE} cumulative) · "
@@ -1619,11 +1591,8 @@ def main():
 
     if skip_gifs:
         print("  Skipping GIF generation (--skip-gifs)")
-    else:
-        chart_ev_wave()
-        chart_ev_race()
-        chart_brand_race()
-        chart_model_race()
+    for animation in (chart_ev_wave, chart_ev_race, chart_brand_race, chart_model_race):
+        animation(render_gif=not skip_gifs)
 
     chart_ev_taste()
 

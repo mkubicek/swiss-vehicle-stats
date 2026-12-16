@@ -5,7 +5,7 @@ description = "Automated Swiss vehicle registration analytics from ASTRA open da
 requires-python = ">=3.11"
 license = "MIT"
 dependencies = [
-    "pandas>=2.0",
+    "pandas>=2.2",
     "matplotlib>=3.7",
     "pyyaml>=6.0",
     "requests>=2.28",

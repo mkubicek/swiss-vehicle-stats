@@ -5,7 +5,6 @@ import pandas as pd
 import pytest
 import sys
 from pathlib import Path
-from unittest.mock import patch
 
 import report
 
@@ -38,6 +37,9 @@ def _setup_data_files(data_dir, monthly_rows, fuel_rows, brand_rows, metadata=No
     _write_csv(data_dir / "monthly_totals.csv", _monthly_totals_df(monthly_rows))
     _write_csv(data_dir / "fuel_by_month.csv", _fuel_by_month_df(fuel_rows))
     _write_csv(data_dir / "brand_totals.csv", _brand_totals_df(brand_rows))
+    _write_csv(data_dir / "brand_powertrain_by_month.csv", pd.DataFrame(
+        [(y,m,b,"BEV",n) for y,m,_ in monthly_rows for b,n in brand_rows],
+        columns=["year","month","brand","powertrain","count"]))
     if metadata:
         with open(data_dir / "metadata.json", "w") as f:
             json.dump(metadata, f)
@@ -120,8 +122,8 @@ class TestGenerateReportExplicit:
         content = path.read_text()
         assert "March 2024" in content
         assert "23,500" in content  # current count
-        assert "BEV share" in content
-        assert "Top 5 Brands" in content
+        assert "Fully electric" in content
+        assert "Top 10 Brands" in content
 
     def test_report_filename(self, env):
         _setup_data_files(env["data"], MONTHLY_ROWS, FUEL_ROWS, BRAND_ROWS)
@@ -131,11 +133,11 @@ class TestGenerateReportExplicit:
     def test_with_metadata(self, env):
         _setup_data_files(
             env["data"], MONTHLY_ROWS, FUEL_ROWS, BRAND_ROWS,
-            metadata={"data_date": "2024-04-01"},
+            metadata={"data_date": "2024-04-16"},
         )
         path = report.generate_report(target_year=2024, target_month=3)
         content = path.read_text()
-        assert "as of 2024-04-01" in content
+        assert "as of 2024-04-16" in content
 
 
 # ---------------------------------------------------------------------------
@@ -143,7 +145,7 @@ class TestGenerateReportExplicit:
 # ---------------------------------------------------------------------------
 
 class TestGenerateReportAutoDetect:
-    @pytest.mark.parametrize("data_date", ["2024-03-15", "2024-03-31"])
+    @pytest.mark.parametrize("data_date", ["2024-03-16", "2024-03-31"])
     def test_excludes_source_month(self, env, data_date):
         _setup_data_files(env["data"], MONTHLY_ROWS, FUEL_ROWS, BRAND_ROWS,
                           metadata={"data_date": data_date})
@@ -154,12 +156,12 @@ class TestGenerateReportAutoDetect:
 
     def test_january_source_selects_previous_december(self, env):
         _setup_data_files(env["data"], MONTHLY_ROWS, FUEL_ROWS, BRAND_ROWS,
-                          metadata={"data_date": "2024-01-15"})
+                          metadata={"data_date": "2024-01-16"})
         assert report.generate_report().name == "2023-12.md"
 
     def test_no_complete_month_refuses_report(self, env):
         _setup_data_files(env["data"], [(2024, 1, 10000)], FUEL_ROWS, BRAND_ROWS,
-                          metadata={"data_date": "2024-01-15"})
+                          metadata={"data_date": "2024-01-16"})
         with pytest.raises(ValueError, match="No complete month"):
             report.generate_report()
         assert not list(env["reports"].iterdir())
@@ -355,7 +357,7 @@ class TestGenerateReportZeroCurrent:
         _setup_data_files(env["data"], monthly_rows, fuel_rows, BRAND_ROWS)
         path = report.generate_report(target_year=2024, target_month=3)
         content = path.read_text()
-        assert "0.0%" in content  # bev_share and plugin_share
+        assert "accounted for N/A" in content
 
 
 # ---------------------------------------------------------------------------
@@ -392,11 +394,10 @@ class TestMainWithArgs:
 # ---------------------------------------------------------------------------
 
 class TestMainNoData:
-    def test_no_monthly_totals(self, env, capsys, monkeypatch):
+    def test_no_monthly_totals(self, env, monkeypatch):
         monkeypatch.setattr(sys, "argv", ["report.py"])
-        report.main()
-        out = capsys.readouterr().out
-        assert "No processed data" in out
+        with pytest.raises(SystemExit, match="No processed data"):
+            report.main()
 
 
 # ---------------------------------------------------------------------------
@@ -608,4 +609,5 @@ class TestMainGuard:
         monkeypatch.setattr(sys, "argv", ["report.py"])
         source = Path(report.__file__).read_text()
         code = compile(source, report.__file__, "exec")
-        exec(code, {"__name__": "__main__", "__file__": report.__file__})
+        with pytest.raises(SystemExit, match="No processed data"):
+            exec(code, {"__name__": "__main__", "__file__": str(env["data"] / "report.py")})

@@ -1,0 +1,1418 @@
+year,month,fuel,method,count
+2016,1,Diesel PHEV,approval,4
+2016,1,Hybrid (Diesel),approval,46
+2016,1,Hybrid (Diesel),co2,7
+2016,1,Hybrid (Petrol),approval,160
+2016,1,Hybrid (Petrol),co2,182
+2016,1,Hybrid (plug-in unknown),unknown,1
+2016,1,PHEV,approval,78
+2016,1,PHEV,name,162
+2016,1,PHEV,rex,7
+2016,2,Diesel PHEV,approval,4
+2016,2,Hybrid (Diesel),approval,56
+2016,2,Hybrid (Diesel),co2,6
+2016,2,Hybrid (Petrol),approval,200
+2016,2,Hybrid (Petrol),co2,252
+2016,2,Hybrid (plug-in unknown),unknown,2
+2016,2,PHEV,approval,77
+2016,2,PHEV,name,127
+2016,2,PHEV,rex,21
+2016,3,Diesel PHEV,approval,16
+2016,3,Diesel PHEV,name,1
+2016,3,Hybrid (Diesel),approval,52
+2016,3,Hybrid (Diesel),co2,9
+2016,3,Hybrid (Petrol),approval,272
+2016,3,Hybrid (Petrol),co2,373
+2016,3,PHEV,approval,53
+2016,3,PHEV,name,182
+2016,3,PHEV,rex,21
+2016,4,Diesel PHEV,approval,5
+2016,4,Hybrid (Diesel),approval,63
+2016,4,Hybrid (Diesel),co2,3
+2016,4,Hybrid (Petrol),approval,253
+2016,4,Hybrid (Petrol),co2,301
+2016,4,Hybrid (plug-in unknown),unknown,4
+2016,4,PHEV,approval,68
+2016,4,PHEV,co2,2
+2016,4,PHEV,name,140
+2016,4,PHEV,rex,20
+2016,5,Diesel PHEV,approval,8
+2016,5,Hybrid (Diesel),approval,46
+2016,5,Hybrid (Diesel),co2,4
+2016,5,Hybrid (Petrol),approval,335
+2016,5,Hybrid (Petrol),co2,252
+2016,5,Hybrid (plug-in unknown),unknown,1
+2016,5,PHEV,approval,72
+2016,5,PHEV,name,108
+2016,5,PHEV,rex,25
+2016,6,Diesel PHEV,approval,6
+2016,6,Hybrid (Diesel),approval,46
+2016,6,Hybrid (Diesel),co2,2
+2016,6,Hybrid (Petrol),approval,337
+2016,6,Hybrid (Petrol),co2,275
+2016,6,Hybrid (plug-in unknown),unknown,2
+2016,6,PHEV,approval,53
+2016,6,PHEV,name,179
+2016,6,PHEV,rex,37
+2016,7,Diesel PHEV,approval,20
+2016,7,Hybrid (Diesel),approval,35
+2016,7,Hybrid (Diesel),co2,1
+2016,7,Hybrid (Petrol),approval,270
+2016,7,Hybrid (Petrol),co2,316
+2016,7,Hybrid (plug-in unknown),unknown,3
+2016,7,PHEV,approval,79
+2016,7,PHEV,co2,1
+2016,7,PHEV,name,193
+2016,7,PHEV,rex,14
+2016,8,Diesel PHEV,approval,12
+2016,8,Diesel PHEV,name,1
+2016,8,Hybrid (Diesel),approval,17
+2016,8,Hybrid (Diesel),co2,2
+2016,8,Hybrid (Petrol),approval,296
+2016,8,Hybrid (Petrol),co2,241
+2016,8,Hybrid (plug-in unknown),unknown,3
+2016,8,PHEV,approval,29
+2016,8,PHEV,name,151
+2016,8,PHEV,rex,38
+2016,9,Diesel PHEV,approval,11
+2016,9,Hybrid (Diesel),approval,33
+2016,9,Hybrid (Diesel),co2,1
+2016,9,Hybrid (Petrol),approval,452
+2016,9,Hybrid (Petrol),co2,368
+2016,9,Hybrid (plug-in unknown),unknown,3
+2016,9,PHEV,approval,60
+2016,9,PHEV,name,186
+2016,9,PHEV,rex,37
+2016,10,Diesel PHEV,approval,16
+2016,10,Hybrid (Diesel),approval,22
+2016,10,Hybrid (Petrol),approval,312
+2016,10,Hybrid (Petrol),co2,309
+2016,10,Hybrid (plug-in unknown),unknown,4
+2016,10,PHEV,approval,35
+2016,10,PHEV,co2,1
+2016,10,PHEV,name,169
+2016,10,PHEV,rex,13
+2016,11,Diesel PHEV,approval,23
+2016,11,Hybrid (Diesel),approval,18
+2016,11,Hybrid (Diesel),co2,1
+2016,11,Hybrid (Petrol),approval,308
+2016,11,Hybrid (Petrol),co2,384
+2016,11,Hybrid (plug-in unknown),unknown,3
+2016,11,PHEV,approval,45
+2016,11,PHEV,name,182
+2016,11,PHEV,rex,6
+2016,12,Diesel PHEV,approval,16
+2016,12,Diesel PHEV,co2,1
+2016,12,Diesel PHEV,name,1
+2016,12,Hybrid (Diesel),approval,16
+2016,12,Hybrid (Diesel),co2,2
+2016,12,Hybrid (Petrol),approval,322
+2016,12,Hybrid (Petrol),co2,384
+2016,12,Hybrid (plug-in unknown),unknown,5
+2016,12,PHEV,approval,54
+2016,12,PHEV,co2,2
+2016,12,PHEV,name,193
+2016,12,PHEV,rex,31
+2017,1,Diesel PHEV,approval,13
+2017,1,Hybrid (Diesel),approval,9
+2017,1,Hybrid (Petrol),approval,195
+2017,1,Hybrid (Petrol),co2,238
+2017,1,Hybrid (plug-in unknown),unknown,3
+2017,1,PHEV,approval,44
+2017,1,PHEV,name,124
+2017,1,PHEV,rex,14
+2017,2,Diesel PHEV,approval,9
+2017,2,Hybrid (Diesel),approval,16
+2017,2,Hybrid (Diesel),co2,1
+2017,2,Hybrid (Petrol),approval,234
+2017,2,Hybrid (Petrol),co2,316
+2017,2,PHEV,approval,24
+2017,2,PHEV,co2,1
+2017,2,PHEV,name,123
+2017,2,PHEV,rex,18
+2017,3,Diesel PHEV,approval,7
+2017,3,Hybrid (Diesel),approval,7
+2017,3,Hybrid (Petrol),approval,363
+2017,3,Hybrid (Petrol),co2,391
+2017,3,Hybrid (plug-in unknown),unknown,2
+2017,3,PHEV,approval,27
+2017,3,PHEV,name,175
+2017,3,PHEV,rex,24
+2017,4,Diesel PHEV,approval,10
+2017,4,Hybrid (Diesel),approval,4
+2017,4,Hybrid (Diesel),co2,1
+2017,4,Hybrid (Petrol),approval,349
+2017,4,Hybrid (Petrol),co2,352
+2017,4,Hybrid (plug-in unknown),unknown,2
+2017,4,PHEV,approval,52
+2017,4,PHEV,name,160
+2017,4,PHEV,rex,16
+2017,5,Diesel PHEV,approval,6
+2017,5,Hybrid (Diesel),approval,20
+2017,5,Hybrid (Petrol),approval,385
+2017,5,Hybrid (Petrol),co2,336
+2017,5,Hybrid (plug-in unknown),unknown,1
+2017,5,PHEV,approval,79
+2017,5,PHEV,name,182
+2017,5,PHEV,rex,28
+2017,6,Diesel PHEV,approval,8
+2017,6,Hybrid (Diesel),approval,15
+2017,6,Hybrid (Petrol),approval,490
+2017,6,Hybrid (Petrol),co2,392
+2017,6,Hybrid (plug-in unknown),unknown,3
+2017,6,PHEV,approval,46
+2017,6,PHEV,name,227
+2017,6,PHEV,rex,14
+2017,7,Diesel PHEV,approval,4
+2017,7,Hybrid (Diesel),approval,7
+2017,7,Hybrid (Diesel),co2,1
+2017,7,Hybrid (Petrol),approval,301
+2017,7,Hybrid (Petrol),co2,274
+2017,7,Hybrid (plug-in unknown),unknown,3
+2017,7,PHEV,approval,82
+2017,7,PHEV,name,152
+2017,7,PHEV,rex,13
+2017,8,Diesel PHEV,approval,8
+2017,8,Hybrid (Diesel),approval,11
+2017,8,Hybrid (Petrol),approval,334
+2017,8,Hybrid (Petrol),co2,324
+2017,8,Hybrid (plug-in unknown),unknown,5
+2017,8,PHEV,approval,69
+2017,8,PHEV,co2,1
+2017,8,PHEV,name,248
+2017,8,PHEV,rex,16
+2017,9,Diesel PHEV,approval,6
+2017,9,Hybrid (Diesel),approval,13
+2017,9,Hybrid (Petrol),approval,474
+2017,9,Hybrid (Petrol),co2,422
+2017,9,Hybrid (plug-in unknown),unknown,3
+2017,9,PHEV,approval,75
+2017,9,PHEV,co2,1
+2017,9,PHEV,name,225
+2017,9,PHEV,rex,16
+2017,10,Diesel PHEV,approval,5
+2017,10,Hybrid (Diesel),approval,10
+2017,10,Hybrid (Petrol),approval,405
+2017,10,Hybrid (Petrol),co2,359
+2017,10,Hybrid (plug-in unknown),unknown,3
+2017,10,PHEV,approval,87
+2017,10,PHEV,co2,1
+2017,10,PHEV,name,168
+2017,10,PHEV,rex,17
+2017,11,Diesel PHEV,approval,8
+2017,11,Hybrid (Diesel),approval,44
+2017,11,Hybrid (Petrol),approval,413
+2017,11,Hybrid (Petrol),co2,290
+2017,11,Hybrid (plug-in unknown),unknown,4
+2017,11,PHEV,approval,127
+2017,11,PHEV,name,206
+2017,11,PHEV,rex,21
+2017,12,Diesel PHEV,approval,18
+2017,12,Hybrid (Diesel),approval,17
+2017,12,Hybrid (Petrol),approval,396
+2017,12,Hybrid (Petrol),co2,307
+2017,12,Hybrid (plug-in unknown),unknown,2
+2017,12,PHEV,approval,220
+2017,12,PHEV,co2,3
+2017,12,PHEV,name,245
+2017,12,PHEV,rex,15
+2018,1,Diesel PHEV,approval,24
+2018,1,Hybrid (Diesel),approval,9
+2018,1,Hybrid (Diesel),co2,1
+2018,1,Hybrid (Petrol),approval,329
+2018,1,Hybrid (Petrol),co2,295
+2018,1,Hybrid (plug-in unknown),unknown,1
+2018,1,PHEV,approval,123
+2018,1,PHEV,co2,2
+2018,1,PHEV,name,127
+2018,1,PHEV,rex,16
+2018,2,Diesel PHEV,approval,2
+2018,2,Diesel PHEV,co2,1
+2018,2,Hybrid (Diesel),approval,5
+2018,2,Hybrid (Diesel),co2,1
+2018,2,Hybrid (Petrol),approval,361
+2018,2,Hybrid (Petrol),co2,261
+2018,2,Hybrid (plug-in unknown),unknown,2
+2018,2,PHEV,approval,92
+2018,2,PHEV,name,133
+2018,2,PHEV,rex,18
+2018,3,Diesel PHEV,approval,14
+2018,3,Hybrid (Diesel),approval,21
+2018,3,Hybrid (Diesel),co2,4
+2018,3,Hybrid (Petrol),approval,502
+2018,3,Hybrid (Petrol),co2,332
+2018,3,Hybrid (plug-in unknown),unknown,1
+2018,3,PHEV,approval,140
+2018,3,PHEV,name,179
+2018,3,PHEV,rex,23
+2018,4,Diesel PHEV,approval,5
+2018,4,Hybrid (Diesel),approval,29
+2018,4,Hybrid (Diesel),co2,1
+2018,4,Hybrid (Petrol),approval,573
+2018,4,Hybrid (Petrol),co2,417
+2018,4,Hybrid (plug-in unknown),unknown,3
+2018,4,PHEV,approval,79
+2018,4,PHEV,name,165
+2018,4,PHEV,rex,28
+2018,5,Diesel PHEV,approval,3
+2018,5,Hybrid (Diesel),approval,6
+2018,5,Hybrid (Diesel),co2,1
+2018,5,Hybrid (Petrol),approval,450
+2018,5,Hybrid (Petrol),co2,403
+2018,5,Hybrid (plug-in unknown),unknown,2
+2018,5,PHEV,approval,78
+2018,5,PHEV,name,200
+2018,5,PHEV,rex,35
+2018,6,Diesel PHEV,approval,5
+2018,6,Hybrid (Diesel),approval,12
+2018,6,Hybrid (Petrol),approval,563
+2018,6,Hybrid (Petrol),co2,417
+2018,6,Hybrid (plug-in unknown),unknown,2
+2018,6,PHEV,approval,52
+2018,6,PHEV,name,342
+2018,6,PHEV,rex,29
+2018,7,Diesel PHEV,approval,2
+2018,7,Hybrid (Diesel),approval,54
+2018,7,Hybrid (Diesel),co2,2
+2018,7,Hybrid (Petrol),approval,571
+2018,7,Hybrid (Petrol),co2,374
+2018,7,PHEV,approval,31
+2018,7,PHEV,co2,2
+2018,7,PHEV,name,156
+2018,7,PHEV,rex,15
+2018,8,Diesel PHEV,approval,1
+2018,8,Hybrid (Diesel),approval,86
+2018,8,Hybrid (Diesel),co2,1
+2018,8,Hybrid (Petrol),approval,521
+2018,8,Hybrid (Petrol),co2,363
+2018,8,Hybrid (plug-in unknown),unknown,2
+2018,8,PHEV,approval,114
+2018,8,PHEV,name,157
+2018,8,PHEV,rex,13
+2018,9,Diesel PHEV,approval,2
+2018,9,Hybrid (Diesel),approval,94
+2018,9,Hybrid (Petrol),approval,624
+2018,9,Hybrid (Petrol),co2,429
+2018,9,PHEV,approval,56
+2018,9,PHEV,name,124
+2018,9,PHEV,rex,12
+2018,10,Diesel PHEV,approval,2
+2018,10,Hybrid (Diesel),approval,120
+2018,10,Hybrid (Diesel),co2,5
+2018,10,Hybrid (Petrol),approval,671
+2018,10,Hybrid (Petrol),co2,446
+2018,10,Hybrid (plug-in unknown),unknown,6
+2018,10,PHEV,approval,46
+2018,10,PHEV,co2,1
+2018,10,PHEV,name,237
+2018,10,PHEV,rex,45
+2018,11,Diesel PHEV,approval,1
+2018,11,Hybrid (Diesel),approval,135
+2018,11,Hybrid (Diesel),co2,4
+2018,11,Hybrid (Petrol),approval,703
+2018,11,Hybrid (Petrol),co2,411
+2018,11,Hybrid (plug-in unknown),unknown,3
+2018,11,PHEV,approval,42
+2018,11,PHEV,name,206
+2018,11,PHEV,rex,47
+2018,12,Diesel PHEV,approval,1
+2018,12,Hybrid (Diesel),approval,203
+2018,12,Hybrid (Diesel),co2,6
+2018,12,Hybrid (Petrol),approval,761
+2018,12,Hybrid (Petrol),co2,333
+2018,12,Hybrid (plug-in unknown),unknown,10
+2018,12,PHEV,approval,142
+2018,12,PHEV,co2,1
+2018,12,PHEV,name,303
+2018,12,PHEV,rex,18
+2019,1,Hybrid (Diesel),approval,168
+2019,1,Hybrid (Diesel),co2,7
+2019,1,Hybrid (Petrol),approval,594
+2019,1,Hybrid (Petrol),co2,366
+2019,1,Hybrid (plug-in unknown),unknown,2
+2019,1,PHEV,approval,19
+2019,1,PHEV,co2,2
+2019,1,PHEV,name,141
+2019,1,PHEV,rex,8
+2019,2,Hybrid (Diesel),approval,101
+2019,2,Hybrid (Diesel),co2,6
+2019,2,Hybrid (Petrol),approval,637
+2019,2,Hybrid (Petrol),co2,357
+2019,2,Hybrid (plug-in unknown),unknown,3
+2019,2,PHEV,approval,11
+2019,2,PHEV,co2,3
+2019,2,PHEV,name,118
+2019,2,PHEV,rex,2
+2019,3,Hybrid (Diesel),approval,171
+2019,3,Hybrid (Diesel),co2,7
+2019,3,Hybrid (Petrol),approval,898
+2019,3,Hybrid (Petrol),co2,510
+2019,3,Hybrid (plug-in unknown),unknown,1
+2019,3,PHEV,approval,19
+2019,3,PHEV,name,197
+2019,4,Hybrid (Diesel),approval,110
+2019,4,Hybrid (Diesel),co2,5
+2019,4,Hybrid (Petrol),approval,979
+2019,4,Hybrid (Petrol),co2,541
+2019,4,Hybrid (plug-in unknown),unknown,6
+2019,4,PHEV,approval,16
+2019,4,PHEV,co2,4
+2019,4,PHEV,name,158
+2019,5,Diesel PHEV,name,1
+2019,5,Hybrid (Diesel),approval,188
+2019,5,Hybrid (Diesel),co2,10
+2019,5,Hybrid (Petrol),approval,1275
+2019,5,Hybrid (Petrol),co2,477
+2019,5,Hybrid (plug-in unknown),unknown,2
+2019,5,PHEV,approval,17
+2019,5,PHEV,co2,3
+2019,5,PHEV,name,149
+2019,6,Diesel PHEV,name,1
+2019,6,Hybrid (Diesel),approval,281
+2019,6,Hybrid (Diesel),co2,7
+2019,6,Hybrid (Petrol),approval,1071
+2019,6,Hybrid (Petrol),co2,492
+2019,6,Hybrid (plug-in unknown),unknown,4
+2019,6,PHEV,approval,10
+2019,6,PHEV,co2,1
+2019,6,PHEV,name,149
+2019,7,Hybrid (Diesel),approval,442
+2019,7,Hybrid (Diesel),co2,15
+2019,7,Hybrid (Petrol),approval,887
+2019,7,Hybrid (Petrol),co2,545
+2019,7,Hybrid (plug-in unknown),unknown,9
+2019,7,PHEV,approval,24
+2019,7,PHEV,name,227
+2019,7,PHEV,rex,2
+2019,8,Diesel PHEV,name,1
+2019,8,Hybrid (Diesel),approval,298
+2019,8,Hybrid (Diesel),co2,9
+2019,8,Hybrid (Petrol),approval,840
+2019,8,Hybrid (Petrol),co2,526
+2019,8,Hybrid (plug-in unknown),unknown,2
+2019,8,PHEV,approval,40
+2019,8,PHEV,name,172
+2019,9,Hybrid (Diesel),approval,417
+2019,9,Hybrid (Diesel),co2,5
+2019,9,Hybrid (Petrol),approval,1093
+2019,9,Hybrid (Petrol),co2,392
+2019,9,Hybrid (plug-in unknown),unknown,4
+2019,9,PHEV,approval,75
+2019,9,PHEV,co2,1
+2019,9,PHEV,name,234
+2019,10,Diesel PHEV,name,4
+2019,10,Hybrid (Diesel),approval,474
+2019,10,Hybrid (Diesel),co2,25
+2019,10,Hybrid (Petrol),approval,1277
+2019,10,Hybrid (Petrol),co2,450
+2019,10,Hybrid (plug-in unknown),unknown,3
+2019,10,PHEV,approval,80
+2019,10,PHEV,co2,1
+2019,10,PHEV,name,311
+2019,11,Diesel PHEV,name,2
+2019,11,Hybrid (Diesel),approval,402
+2019,11,Hybrid (Diesel),co2,19
+2019,11,Hybrid (Petrol),approval,1464
+2019,11,Hybrid (Petrol),co2,370
+2019,11,Hybrid (plug-in unknown),unknown,1
+2019,11,PHEV,approval,73
+2019,11,PHEV,co2,1
+2019,11,PHEV,name,366
+2019,12,Diesel PHEV,name,1
+2019,12,Hybrid (Diesel),approval,626
+2019,12,Hybrid (Diesel),co2,25
+2019,12,Hybrid (Petrol),approval,2318
+2019,12,Hybrid (Petrol),co2,681
+2019,12,Hybrid (plug-in unknown),unknown,11
+2019,12,PHEV,approval,169
+2019,12,PHEV,co2,2
+2019,12,PHEV,name,540
+2019,12,PHEV,rex,1
+2020,1,Diesel PHEV,name,2
+2020,1,Hybrid (Diesel),approval,398
+2020,1,Hybrid (Diesel),co2,7
+2020,1,Hybrid (Petrol),approval,1321
+2020,1,Hybrid (Petrol),co2,381
+2020,1,Hybrid (plug-in unknown),unknown,2
+2020,1,PHEV,approval,139
+2020,1,PHEV,name,472
+2020,2,Diesel PHEV,name,1
+2020,2,Hybrid (Diesel),approval,325
+2020,2,Hybrid (Diesel),co2,7
+2020,2,Hybrid (Petrol),approval,1368
+2020,2,Hybrid (Petrol),co2,400
+2020,2,Hybrid (plug-in unknown),unknown,1
+2020,2,PHEV,approval,221
+2020,2,PHEV,name,491
+2020,2,PHEV,rex,1
+2020,3,Diesel PHEV,name,2
+2020,3,Hybrid (Diesel),approval,308
+2020,3,Hybrid (Diesel),co2,20
+2020,3,Hybrid (Petrol),approval,1348
+2020,3,Hybrid (Petrol),co2,345
+2020,3,Hybrid (plug-in unknown),unknown,3
+2020,3,PHEV,approval,129
+2020,3,PHEV,co2,1
+2020,3,PHEV,name,702
+2020,4,Diesel PHEV,name,3
+2020,4,Hybrid (Diesel),approval,151
+2020,4,Hybrid (Diesel),co2,16
+2020,4,Hybrid (Petrol),approval,718
+2020,4,Hybrid (Petrol),co2,161
+2020,4,Hybrid (plug-in unknown),unknown,2
+2020,4,PHEV,approval,58
+2020,4,PHEV,name,336
+2020,5,Diesel PHEV,name,10
+2020,5,Hybrid (Diesel),approval,212
+2020,5,Hybrid (Diesel),co2,3
+2020,5,Hybrid (Petrol),approval,1252
+2020,5,Hybrid (Petrol),co2,304
+2020,5,Hybrid (plug-in unknown),unknown,2
+2020,5,PHEV,approval,97
+2020,5,PHEV,co2,1
+2020,5,PHEV,name,515
+2020,6,Diesel PHEV,name,7
+2020,6,Hybrid (Diesel),approval,438
+2020,6,Hybrid (Diesel),co2,15
+2020,6,Hybrid (Petrol),approval,2074
+2020,6,Hybrid (Petrol),co2,500
+2020,6,Hybrid (plug-in unknown),unknown,3
+2020,6,PHEV,approval,179
+2020,6,PHEV,co2,1
+2020,6,PHEV,name,828
+2020,7,Diesel PHEV,name,4
+2020,7,Hybrid (Diesel),approval,450
+2020,7,Hybrid (Diesel),co2,26
+2020,7,Hybrid (Petrol),approval,1777
+2020,7,Hybrid (Petrol),co2,385
+2020,7,Hybrid (plug-in unknown),unknown,6
+2020,7,PHEV,approval,261
+2020,7,PHEV,co2,2
+2020,7,PHEV,name,886
+2020,8,Diesel PHEV,name,4
+2020,8,Hybrid (Diesel),approval,320
+2020,8,Hybrid (Diesel),co2,30
+2020,8,Hybrid (Petrol),approval,1519
+2020,8,Hybrid (Petrol),co2,322
+2020,8,Hybrid (plug-in unknown),unknown,5
+2020,8,PHEV,approval,139
+2020,8,PHEV,co2,1
+2020,8,PHEV,name,765
+2020,9,Diesel PHEV,name,18
+2020,9,Hybrid (Diesel),approval,416
+2020,9,Hybrid (Diesel),co2,24
+2020,9,Hybrid (Petrol),approval,2350
+2020,9,Hybrid (Petrol),co2,377
+2020,9,Hybrid (plug-in unknown),unknown,6
+2020,9,PHEV,approval,219
+2020,9,PHEV,co2,7
+2020,9,PHEV,name,1131
+2020,9,PHEV,rex,28
+2020,10,Diesel PHEV,name,14
+2020,10,Hybrid (Diesel),approval,618
+2020,10,Hybrid (Diesel),co2,28
+2020,10,Hybrid (Petrol),approval,2677
+2020,10,Hybrid (Petrol),co2,330
+2020,10,Hybrid (plug-in unknown),unknown,12
+2020,10,PHEV,approval,325
+2020,10,PHEV,co2,3
+2020,10,PHEV,name,1154
+2020,10,PHEV,rex,12
+2020,11,Diesel PHEV,name,40
+2020,11,Hybrid (Diesel),approval,653
+2020,11,Hybrid (Diesel),co2,33
+2020,11,Hybrid (Petrol),approval,2934
+2020,11,Hybrid (Petrol),co2,393
+2020,11,Hybrid (plug-in unknown),unknown,9
+2020,11,PHEV,approval,328
+2020,11,PHEV,co2,9
+2020,11,PHEV,name,1462
+2020,11,PHEV,rex,6
+2020,12,Diesel PHEV,name,59
+2020,12,Hybrid (Diesel),approval,800
+2020,12,Hybrid (Diesel),co2,44
+2020,12,Hybrid (Petrol),approval,3600
+2020,12,Hybrid (Petrol),co2,411
+2020,12,Hybrid (plug-in unknown),unknown,17
+2020,12,PHEV,approval,368
+2020,12,PHEV,co2,12
+2020,12,PHEV,name,2422
+2020,12,PHEV,rex,30
+2021,1,Diesel PHEV,name,38
+2021,1,Hybrid (Diesel),approval,554
+2021,1,Hybrid (Diesel),co2,25
+2021,1,Hybrid (Petrol),approval,2426
+2021,1,Hybrid (Petrol),co2,257
+2021,1,Hybrid (plug-in unknown),unknown,83
+2021,1,PHEV,approval,190
+2021,1,PHEV,co2,5
+2021,1,PHEV,name,901
+2021,2,Diesel PHEV,name,30
+2021,2,Hybrid (Diesel),approval,427
+2021,2,Hybrid (Diesel),co2,23
+2021,2,Hybrid (Petrol),approval,2557
+2021,2,Hybrid (Petrol),co2,269
+2021,2,Hybrid (plug-in unknown),unknown,257
+2021,2,PHEV,approval,201
+2021,2,PHEV,co2,5
+2021,2,PHEV,name,876
+2021,2,PHEV,rex,3
+2021,3,Diesel PHEV,name,49
+2021,3,Hybrid (Diesel),approval,743
+2021,3,Hybrid (Diesel),co2,42
+2021,3,Hybrid (Petrol),approval,3722
+2021,3,Hybrid (Petrol),co2,343
+2021,3,Hybrid (plug-in unknown),unknown,432
+2021,3,PHEV,approval,252
+2021,3,PHEV,co2,4
+2021,3,PHEV,name,1590
+2021,3,PHEV,rex,2
+2021,4,Diesel PHEV,name,35
+2021,4,Hybrid (Diesel),approval,660
+2021,4,Hybrid (Diesel),co2,22
+2021,4,Hybrid (Petrol),approval,3619
+2021,4,Hybrid (Petrol),co2,243
+2021,4,Hybrid (plug-in unknown),unknown,317
+2021,4,PHEV,approval,286
+2021,4,PHEV,co2,1
+2021,4,PHEV,name,1566
+2021,5,Diesel PHEV,name,50
+2021,5,Hybrid (Diesel),approval,550
+2021,5,Hybrid (Diesel),co2,16
+2021,5,Hybrid (Petrol),approval,3078
+2021,5,Hybrid (Petrol),co2,206
+2021,5,Hybrid (plug-in unknown),unknown,313
+2021,5,PHEV,approval,227
+2021,5,PHEV,co2,5
+2021,5,PHEV,name,1523
+2021,6,Diesel PHEV,name,53
+2021,6,Hybrid (Diesel),approval,772
+2021,6,Hybrid (Diesel),co2,27
+2021,6,Hybrid (Petrol),approval,4030
+2021,6,Hybrid (Petrol),co2,237
+2021,6,Hybrid (plug-in unknown),unknown,376
+2021,6,PHEV,approval,275
+2021,6,PHEV,co2,8
+2021,6,PHEV,name,1916
+2021,6,PHEV,rex,1
+2021,7,Diesel PHEV,name,46
+2021,7,Hybrid (Diesel),approval,633
+2021,7,Hybrid (Diesel),co2,14
+2021,7,Hybrid (Petrol),approval,3105
+2021,7,Hybrid (Petrol),co2,218
+2021,7,Hybrid (plug-in unknown),unknown,345
+2021,7,PHEV,approval,196
+2021,7,PHEV,co2,7
+2021,7,PHEV,name,1532
+2021,8,Diesel PHEV,name,73
+2021,8,Hybrid (Diesel),approval,518
+2021,8,Hybrid (Diesel),co2,11
+2021,8,Hybrid (Petrol),approval,3119
+2021,8,Hybrid (Petrol),co2,199
+2021,8,Hybrid (plug-in unknown),unknown,293
+2021,8,PHEV,approval,198
+2021,8,PHEV,co2,3
+2021,8,PHEV,name,1520
+2021,8,PHEV,rex,3
+2021,9,Diesel PHEV,name,64
+2021,9,Hybrid (Diesel),approval,642
+2021,9,Hybrid (Diesel),co2,17
+2021,9,Hybrid (Petrol),approval,3683
+2021,9,Hybrid (Petrol),co2,184
+2021,9,Hybrid (plug-in unknown),unknown,277
+2021,9,PHEV,approval,240
+2021,9,PHEV,co2,7
+2021,9,PHEV,name,1503
+2021,9,PHEV,rex,4
+2021,10,Diesel PHEV,name,37
+2021,10,Hybrid (Diesel),approval,459
+2021,10,Hybrid (Diesel),co2,6
+2021,10,Hybrid (Petrol),approval,2891
+2021,10,Hybrid (Petrol),co2,115
+2021,10,Hybrid (plug-in unknown),unknown,211
+2021,10,PHEV,approval,167
+2021,10,PHEV,co2,6
+2021,10,PHEV,name,1327
+2021,10,PHEV,rex,1
+2021,11,Diesel PHEV,name,49
+2021,11,Hybrid (Diesel),approval,671
+2021,11,Hybrid (Diesel),co2,8
+2021,11,Hybrid (Petrol),approval,3085
+2021,11,Hybrid (Petrol),co2,103
+2021,11,Hybrid (plug-in unknown),unknown,212
+2021,11,PHEV,approval,219
+2021,11,PHEV,co2,11
+2021,11,PHEV,name,1630
+2021,11,PHEV,rex,2
+2021,12,Diesel PHEV,name,49
+2021,12,Hybrid (Diesel),approval,782
+2021,12,Hybrid (Diesel),co2,16
+2021,12,Hybrid (Petrol),approval,3932
+2021,12,Hybrid (Petrol),co2,129
+2021,12,Hybrid (plug-in unknown),unknown,202
+2021,12,PHEV,approval,215
+2021,12,PHEV,co2,8
+2021,12,PHEV,name,2130
+2021,12,PHEV,rex,5
+2022,1,Diesel PHEV,name,32
+2022,1,Hybrid (Diesel),approval,607
+2022,1,Hybrid (Diesel),co2,58
+2022,1,Hybrid (Petrol),approval,3126
+2022,1,Hybrid (Petrol),co2,141
+2022,1,Hybrid (plug-in unknown),unknown,22
+2022,1,PHEV,approval,315
+2022,1,PHEV,co2,19
+2022,1,PHEV,electric,123
+2022,1,PHEV,name,1077
+2022,1,PHEV,rex,2
+2022,2,Diesel PHEV,name,38
+2022,2,Hybrid (Diesel),approval,661
+2022,2,Hybrid (Diesel),co2,58
+2022,2,Hybrid (Petrol),approval,3289
+2022,2,Hybrid (Petrol),co2,126
+2022,2,Hybrid (plug-in unknown),unknown,17
+2022,2,PHEV,approval,225
+2022,2,PHEV,co2,13
+2022,2,PHEV,electric,199
+2022,2,PHEV,name,1045
+2022,2,PHEV,rex,3
+2022,3,Diesel PHEV,name,53
+2022,3,Hybrid (Diesel),approval,805
+2022,3,Hybrid (Diesel),co2,65
+2022,3,Hybrid (Petrol),approval,4268
+2022,3,Hybrid (Petrol),co2,168
+2022,3,Hybrid (plug-in unknown),unknown,22
+2022,3,PHEV,approval,225
+2022,3,PHEV,co2,15
+2022,3,PHEV,electric,211
+2022,3,PHEV,name,1415
+2022,3,PHEV,rex,5
+2022,4,Diesel PHEV,name,37
+2022,4,Hybrid (Diesel),approval,631
+2022,4,Hybrid (Diesel),co2,46
+2022,4,Hybrid (Petrol),approval,3395
+2022,4,Hybrid (Petrol),co2,110
+2022,4,Hybrid (Petrol),code,1
+2022,4,Hybrid (plug-in unknown),unknown,15
+2022,4,PHEV,approval,166
+2022,4,PHEV,co2,5
+2022,4,PHEV,electric,80
+2022,4,PHEV,name,986
+2022,5,Diesel PHEV,code,14
+2022,5,Diesel PHEV,name,26
+2022,5,Hybrid (Diesel),approval,860
+2022,5,Hybrid (Diesel),co2,36
+2022,5,Hybrid (Diesel),code,4
+2022,5,Hybrid (Petrol),approval,3762
+2022,5,Hybrid (Petrol),co2,116
+2022,5,Hybrid (Petrol),code,18
+2022,5,Hybrid (plug-in unknown),unknown,13
+2022,5,PHEV,approval,209
+2022,5,PHEV,co2,3
+2022,5,PHEV,code,13
+2022,5,PHEV,electric,143
+2022,5,PHEV,name,1219
+2022,5,PHEV,rex,1
+2022,6,Diesel PHEV,co2,1
+2022,6,Diesel PHEV,code,20
+2022,6,Diesel PHEV,name,33
+2022,6,Hybrid (Diesel),approval,744
+2022,6,Hybrid (Diesel),co2,54
+2022,6,Hybrid (Diesel),code,47
+2022,6,Hybrid (Petrol),approval,4008
+2022,6,Hybrid (Petrol),co2,146
+2022,6,Hybrid (Petrol),code,67
+2022,6,Hybrid (plug-in unknown),unknown,22
+2022,6,PHEV,approval,263
+2022,6,PHEV,co2,1
+2022,6,PHEV,code,36
+2022,6,PHEV,electric,179
+2022,6,PHEV,name,1060
+2022,6,PHEV,rex,1
+2022,7,Diesel PHEV,code,26
+2022,7,Diesel PHEV,name,11
+2022,7,Hybrid (Diesel),approval,647
+2022,7,Hybrid (Diesel),co2,54
+2022,7,Hybrid (Diesel),code,50
+2022,7,Hybrid (Petrol),approval,2538
+2022,7,Hybrid (Petrol),co2,114
+2022,7,Hybrid (Petrol),code,144
+2022,7,Hybrid (plug-in unknown),unknown,12
+2022,7,PHEV,approval,212
+2022,7,PHEV,co2,6
+2022,7,PHEV,code,38
+2022,7,PHEV,electric,84
+2022,7,PHEV,name,916
+2022,7,PHEV,rex,1
+2022,8,Diesel PHEV,co2,1
+2022,8,Diesel PHEV,code,21
+2022,8,Diesel PHEV,name,3
+2022,8,Hybrid (Diesel),approval,744
+2022,8,Hybrid (Diesel),co2,45
+2022,8,Hybrid (Diesel),code,68
+2022,8,Hybrid (Petrol),approval,2912
+2022,8,Hybrid (Petrol),co2,130
+2022,8,Hybrid (Petrol),code,140
+2022,8,Hybrid (plug-in unknown),unknown,19
+2022,8,PHEV,approval,258
+2022,8,PHEV,co2,2
+2022,8,PHEV,code,61
+2022,8,PHEV,electric,109
+2022,8,PHEV,name,790
+2022,8,PHEV,rex,1
+2022,9,Diesel PHEV,code,26
+2022,9,Diesel PHEV,name,18
+2022,9,Hybrid (Diesel),approval,739
+2022,9,Hybrid (Diesel),co2,48
+2022,9,Hybrid (Diesel),code,105
+2022,9,Hybrid (Petrol),approval,3684
+2022,9,Hybrid (Petrol),co2,148
+2022,9,Hybrid (Petrol),code,165
+2022,9,Hybrid (plug-in unknown),unknown,42
+2022,9,PHEV,approval,211
+2022,9,PHEV,co2,6
+2022,9,PHEV,code,93
+2022,9,PHEV,electric,253
+2022,9,PHEV,name,988
+2022,10,Diesel PHEV,code,25
+2022,10,Diesel PHEV,name,7
+2022,10,Hybrid (Diesel),approval,787
+2022,10,Hybrid (Diesel),co2,36
+2022,10,Hybrid (Diesel),code,76
+2022,10,Hybrid (Petrol),approval,3625
+2022,10,Hybrid (Petrol),co2,154
+2022,10,Hybrid (Petrol),code,98
+2022,10,Hybrid (plug-in unknown),unknown,29
+2022,10,PHEV,approval,170
+2022,10,PHEV,co2,3
+2022,10,PHEV,code,75
+2022,10,PHEV,electric,204
+2022,10,PHEV,name,878
+2022,11,Diesel PHEV,code,32
+2022,11,Diesel PHEV,name,6
+2022,11,Hybrid (Diesel),approval,977
+2022,11,Hybrid (Diesel),co2,44
+2022,11,Hybrid (Diesel),code,120
+2022,11,Hybrid (Petrol),approval,3968
+2022,11,Hybrid (Petrol),co2,183
+2022,11,Hybrid (Petrol),code,161
+2022,11,Hybrid (plug-in unknown),unknown,18
+2022,11,PHEV,approval,259
+2022,11,PHEV,co2,8
+2022,11,PHEV,code,71
+2022,11,PHEV,electric,238
+2022,11,PHEV,name,1150
+2022,12,Diesel PHEV,code,51
+2022,12,Diesel PHEV,name,11
+2022,12,Hybrid (Diesel),approval,1142
+2022,12,Hybrid (Diesel),co2,58
+2022,12,Hybrid (Diesel),code,166
+2022,12,Hybrid (Petrol),approval,3717
+2022,12,Hybrid (Petrol),co2,134
+2022,12,Hybrid (Petrol),code,215
+2022,12,Hybrid (plug-in unknown),unknown,31
+2022,12,PHEV,approval,219
+2022,12,PHEV,co2,4
+2022,12,PHEV,code,193
+2022,12,PHEV,electric,154
+2022,12,PHEV,name,1237
+2023,1,Diesel PHEV,code,31
+2023,1,Diesel PHEV,electric,2
+2023,1,Hybrid (Diesel),approval,709
+2023,1,Hybrid (Diesel),co2,26
+2023,1,Hybrid (Diesel),code,217
+2023,1,Hybrid (Petrol),approval,3151
+2023,1,Hybrid (Petrol),co2,119
+2023,1,Hybrid (Petrol),code,334
+2023,1,Hybrid (plug-in unknown),unknown,25
+2023,1,PHEV,co2,5
+2023,1,PHEV,code,201
+2023,1,PHEV,electric,1301
+2023,1,PHEV,name,4
+2023,2,Diesel PHEV,code,22
+2023,2,Hybrid (Diesel),approval,537
+2023,2,Hybrid (Diesel),co2,27
+2023,2,Hybrid (Diesel),code,382
+2023,2,Hybrid (Petrol),approval,3166
+2023,2,Hybrid (Petrol),co2,90
+2023,2,Hybrid (Petrol),code,574
+2023,2,Hybrid (plug-in unknown),unknown,23
+2023,2,PHEV,co2,3
+2023,2,PHEV,code,259
+2023,2,PHEV,electric,1282
+2023,2,PHEV,name,2
+2023,3,Diesel PHEV,code,28
+2023,3,Diesel PHEV,name,1
+2023,3,Hybrid (Diesel),approval,744
+2023,3,Hybrid (Diesel),co2,34
+2023,3,Hybrid (Diesel),code,562
+2023,3,Hybrid (Petrol),approval,4645
+2023,3,Hybrid (Petrol),co2,125
+2023,3,Hybrid (Petrol),code,824
+2023,3,Hybrid (plug-in unknown),unknown,31
+2023,3,PHEV,co2,2
+2023,3,PHEV,code,314
+2023,3,PHEV,electric,1802
+2023,3,PHEV,name,3
+2023,4,Diesel PHEV,code,16
+2023,4,Hybrid (Diesel),approval,521
+2023,4,Hybrid (Diesel),co2,28
+2023,4,Hybrid (Diesel),code,399
+2023,4,Hybrid (Petrol),approval,3192
+2023,4,Hybrid (Petrol),co2,131
+2023,4,Hybrid (Petrol),code,763
+2023,4,Hybrid (plug-in unknown),unknown,22
+2023,4,PHEV,co2,2
+2023,4,PHEV,code,189
+2023,4,PHEV,electric,1226
+2023,4,PHEV,name,2
+2023,5,Diesel PHEV,code,20
+2023,5,Hybrid (Diesel),approval,553
+2023,5,Hybrid (Diesel),co2,28
+2023,5,Hybrid (Diesel),code,417
+2023,5,Hybrid (Petrol),approval,3747
+2023,5,Hybrid (Petrol),co2,115
+2023,5,Hybrid (Petrol),code,1002
+2023,5,Hybrid (plug-in unknown),unknown,28
+2023,5,PHEV,co2,2
+2023,5,PHEV,code,269
+2023,5,PHEV,electric,1400
+2023,5,PHEV,name,1
+2023,6,Diesel PHEV,code,34
+2023,6,Diesel PHEV,electric,1
+2023,6,Hybrid (Diesel),approval,599
+2023,6,Hybrid (Diesel),co2,26
+2023,6,Hybrid (Diesel),code,449
+2023,6,Hybrid (Petrol),approval,4410
+2023,6,Hybrid (Petrol),co2,123
+2023,6,Hybrid (Petrol),code,1116
+2023,6,Hybrid (plug-in unknown),unknown,27
+2023,6,PHEV,co2,3
+2023,6,PHEV,code,538
+2023,6,PHEV,electric,1717
+2023,6,PHEV,name,10
+2023,7,Diesel PHEV,code,41
+2023,7,Diesel PHEV,name,1
+2023,7,Hybrid (Diesel),approval,506
+2023,7,Hybrid (Diesel),co2,29
+2023,7,Hybrid (Diesel),code,269
+2023,7,Hybrid (Petrol),approval,2973
+2023,7,Hybrid (Petrol),co2,124
+2023,7,Hybrid (Petrol),code,907
+2023,7,Hybrid (plug-in unknown),unknown,30
+2023,7,PHEV,co2,5
+2023,7,PHEV,code,433
+2023,7,PHEV,electric,1277
+2023,7,PHEV,name,4
+2023,8,Diesel PHEV,code,46
+2023,8,Diesel PHEV,name,1
+2023,8,Hybrid (Diesel),approval,550
+2023,8,Hybrid (Diesel),co2,24
+2023,8,Hybrid (Diesel),code,327
+2023,8,Hybrid (Petrol),approval,3194
+2023,8,Hybrid (Petrol),co2,146
+2023,8,Hybrid (Petrol),code,909
+2023,8,Hybrid (plug-in unknown),unknown,23
+2023,8,PHEV,co2,3
+2023,8,PHEV,code,476
+2023,8,PHEV,electric,1196
+2023,8,PHEV,name,3
+2023,9,Diesel PHEV,code,52
+2023,9,Hybrid (Diesel),approval,647
+2023,9,Hybrid (Diesel),co2,30
+2023,9,Hybrid (Diesel),code,472
+2023,9,Hybrid (Petrol),approval,3347
+2023,9,Hybrid (Petrol),co2,90
+2023,9,Hybrid (Petrol),code,1181
+2023,9,Hybrid (plug-in unknown),unknown,35
+2023,9,PHEV,co2,3
+2023,9,PHEV,code,512
+2023,9,PHEV,electric,1536
+2023,9,PHEV,name,1
+2023,10,Diesel PHEV,code,47
+2023,10,Diesel PHEV,electric,1
+2023,10,Hybrid (Diesel),approval,547
+2023,10,Hybrid (Diesel),co2,27
+2023,10,Hybrid (Diesel),code,341
+2023,10,Hybrid (Petrol),approval,3480
+2023,10,Hybrid (Petrol),co2,126
+2023,10,Hybrid (Petrol),code,1167
+2023,10,Hybrid (plug-in unknown),unknown,26
+2023,10,PHEV,co2,2
+2023,10,PHEV,code,535
+2023,10,PHEV,electric,1456
+2023,10,PHEV,name,3
+2023,11,Diesel PHEV,code,47
+2023,11,Hybrid (Diesel),approval,728
+2023,11,Hybrid (Diesel),co2,35
+2023,11,Hybrid (Diesel),code,364
+2023,11,Hybrid (Petrol),approval,3746
+2023,11,Hybrid (Petrol),co2,113
+2023,11,Hybrid (Petrol),code,1218
+2023,11,Hybrid (plug-in unknown),unknown,27
+2023,11,PHEV,co2,4
+2023,11,PHEV,code,573
+2023,11,PHEV,electric,1563
+2023,11,PHEV,name,2
+2023,12,Diesel PHEV,code,71
+2023,12,Hybrid (Diesel),approval,761
+2023,12,Hybrid (Diesel),co2,25
+2023,12,Hybrid (Diesel),code,435
+2023,12,Hybrid (Petrol),approval,3978
+2023,12,Hybrid (Petrol),co2,128
+2023,12,Hybrid (Petrol),code,1663
+2023,12,Hybrid (plug-in unknown),unknown,30
+2023,12,PHEV,code,984
+2023,12,PHEV,electric,1702
+2023,12,PHEV,name,4
+2024,1,Diesel PHEV,code,37
+2024,1,Hybrid (Diesel),approval,428
+2024,1,Hybrid (Diesel),co2,23
+2024,1,Hybrid (Diesel),code,384
+2024,1,Hybrid (Petrol),approval,2579
+2024,1,Hybrid (Petrol),co2,138
+2024,1,Hybrid (Petrol),code,1099
+2024,1,Hybrid (plug-in unknown),unknown,23
+2024,1,PHEV,co2,1
+2024,1,PHEV,code,416
+2024,1,PHEV,electric,1142
+2024,2,Diesel PHEV,code,48
+2024,2,Hybrid (Diesel),approval,246
+2024,2,Hybrid (Diesel),co2,13
+2024,2,Hybrid (Diesel),code,553
+2024,2,Hybrid (Petrol),approval,3525
+2024,2,Hybrid (Petrol),co2,97
+2024,2,Hybrid (Petrol),code,1399
+2024,2,Hybrid (plug-in unknown),unknown,9
+2024,2,PHEV,co2,3
+2024,2,PHEV,code,544
+2024,2,PHEV,electric,1160
+2024,2,PHEV,name,2
+2024,3,Diesel PHEV,code,69
+2024,3,Hybrid (Diesel),approval,232
+2024,3,Hybrid (Diesel),co2,8
+2024,3,Hybrid (Diesel),code,809
+2024,3,Hybrid (Petrol),approval,4039
+2024,3,Hybrid (Petrol),co2,110
+2024,3,Hybrid (Petrol),code,2154
+2024,3,Hybrid (plug-in unknown),unknown,11
+2024,3,PHEV,co2,4
+2024,3,PHEV,code,774
+2024,3,PHEV,electric,1159
+2024,3,PHEV,name,5
+2024,4,Diesel PHEV,code,59
+2024,4,Diesel PHEV,electric,1
+2024,4,Hybrid (Diesel),approval,178
+2024,4,Hybrid (Diesel),co2,9
+2024,4,Hybrid (Diesel),code,832
+2024,4,Hybrid (Petrol),approval,3010
+2024,4,Hybrid (Petrol),co2,103
+2024,4,Hybrid (Petrol),code,2161
+2024,4,Hybrid (plug-in unknown),unknown,6
+2024,4,PHEV,approval,1
+2024,4,PHEV,co2,3
+2024,4,PHEV,code,623
+2024,4,PHEV,electric,1017
+2024,4,PHEV,name,2
+2024,5,Diesel PHEV,code,56
+2024,5,Hybrid (Diesel),approval,118
+2024,5,Hybrid (Diesel),co2,9
+2024,5,Hybrid (Diesel),code,1000
+2024,5,Hybrid (Petrol),approval,2998
+2024,5,Hybrid (Petrol),co2,100
+2024,5,Hybrid (Petrol),code,2344
+2024,5,Hybrid (plug-in unknown),unknown,7
+2024,5,PHEV,co2,3
+2024,5,PHEV,code,837
+2024,5,PHEV,electric,878
+2024,5,PHEV,name,3
+2024,6,Diesel PHEV,code,68
+2024,6,Hybrid (Diesel),approval,114
+2024,6,Hybrid (Diesel),co2,8
+2024,6,Hybrid (Diesel),code,1044
+2024,6,Hybrid (Petrol),approval,3931
+2024,6,Hybrid (Petrol),co2,207
+2024,6,Hybrid (Petrol),code,2663
+2024,6,Hybrid (plug-in unknown),unknown,13
+2024,6,PHEV,code,828
+2024,6,PHEV,electric,951
+2024,6,PHEV,name,2
+2024,7,Diesel PHEV,code,28
+2024,7,Hybrid (Diesel),approval,92
+2024,7,Hybrid (Diesel),co2,8
+2024,7,Hybrid (Diesel),code,889
+2024,7,Hybrid (Petrol),approval,2852
+2024,7,Hybrid (Petrol),co2,109
+2024,7,Hybrid (Petrol),code,2267
+2024,7,Hybrid (plug-in unknown),unknown,17
+2024,7,PHEV,co2,1
+2024,7,PHEV,code,649
+2024,7,PHEV,electric,836
+2024,7,PHEV,name,4
+2024,8,Diesel PHEV,code,25
+2024,8,Hybrid (Diesel),approval,65
+2024,8,Hybrid (Diesel),co2,9
+2024,8,Hybrid (Diesel),code,856
+2024,8,Hybrid (Petrol),approval,2752
+2024,8,Hybrid (Petrol),co2,55
+2024,8,Hybrid (Petrol),code,1894
+2024,8,Hybrid (plug-in unknown),unknown,7
+2024,8,PHEV,code,620
+2024,8,PHEV,electric,585
+2024,8,PHEV,name,1
+2024,9,Diesel PHEV,code,39
+2024,9,Hybrid (Diesel),approval,57
+2024,9,Hybrid (Diesel),co2,13
+2024,9,Hybrid (Diesel),code,1186
+2024,9,Hybrid (Petrol),approval,2954
+2024,9,Hybrid (Petrol),co2,63
+2024,9,Hybrid (Petrol),code,2687
+2024,9,Hybrid (plug-in unknown),unknown,18
+2024,9,PHEV,approval,2
+2024,9,PHEV,co2,2
+2024,9,PHEV,code,973
+2024,9,PHEV,electric,685
+2024,9,PHEV,name,1
+2024,10,Diesel PHEV,code,30
+2024,10,Hybrid (Diesel),approval,46
+2024,10,Hybrid (Diesel),co2,3
+2024,10,Hybrid (Diesel),code,1028
+2024,10,Hybrid (Petrol),approval,2832
+2024,10,Hybrid (Petrol),co2,79
+2024,10,Hybrid (Petrol),code,2838
+2024,10,Hybrid (plug-in unknown),unknown,18
+2024,10,PHEV,code,1061
+2024,10,PHEV,electric,662
+2024,10,PHEV,name,2
+2024,11,Diesel PHEV,code,31
+2024,11,Hybrid (Diesel),approval,93
+2024,11,Hybrid (Diesel),co2,8
+2024,11,Hybrid (Diesel),code,1000
+2024,11,Hybrid (Petrol),approval,3128
+2024,11,Hybrid (Petrol),co2,86
+2024,11,Hybrid (Petrol),code,2985
+2024,11,Hybrid (plug-in unknown),unknown,9
+2024,11,PHEV,approval,3
+2024,11,PHEV,co2,2
+2024,11,PHEV,code,1076
+2024,11,PHEV,electric,549
+2024,11,PHEV,name,2
+2024,12,Diesel PHEV,code,24
+2024,12,Hybrid (Diesel),approval,102
+2024,12,Hybrid (Diesel),co2,2
+2024,12,Hybrid (Diesel),code,1166
+2024,12,Hybrid (Petrol),approval,3684
+2024,12,Hybrid (Petrol),co2,69
+2024,12,Hybrid (Petrol),code,3697
+2024,12,Hybrid (plug-in unknown),unknown,26
+2024,12,PHEV,approval,11
+2024,12,PHEV,co2,1
+2024,12,PHEV,code,1566
+2024,12,PHEV,electric,526
+2024,12,PHEV,name,88
+2025,1,Diesel PHEV,code,16
+2025,1,Hybrid (Diesel),approval,51
+2025,1,Hybrid (Diesel),co2,7
+2025,1,Hybrid (Diesel),code,867
+2025,1,Hybrid (Petrol),approval,2228
+2025,1,Hybrid (Petrol),co2,55
+2025,1,Hybrid (Petrol),code,2318
+2025,1,Hybrid (plug-in unknown),unknown,21
+2025,1,PHEV,approval,15
+2025,1,PHEV,co2,1
+2025,1,PHEV,code,946
+2025,1,PHEV,electric,318
+2025,1,PHEV,name,66
+2025,2,Diesel PHEV,code,26
+2025,2,Hybrid (Diesel),approval,53
+2025,2,Hybrid (Diesel),co2,2
+2025,2,Hybrid (Diesel),code,644
+2025,2,Hybrid (Petrol),approval,2782
+2025,2,Hybrid (Petrol),co2,70
+2025,2,Hybrid (Petrol),code,2453
+2025,2,Hybrid (plug-in unknown),unknown,15
+2025,2,PHEV,approval,22
+2025,2,PHEV,code,946
+2025,2,PHEV,electric,408
+2025,2,PHEV,name,69
+2025,3,Diesel PHEV,code,44
+2025,3,Hybrid (Diesel),approval,82
+2025,3,Hybrid (Diesel),co2,4
+2025,3,Hybrid (Diesel),code,904
+2025,3,Hybrid (Petrol),approval,4161
+2025,3,Hybrid (Petrol),co2,67
+2025,3,Hybrid (Petrol),code,3082
+2025,3,Hybrid (plug-in unknown),unknown,38
+2025,3,PHEV,approval,26
+2025,3,PHEV,co2,2
+2025,3,PHEV,code,1432
+2025,3,PHEV,electric,456
+2025,3,PHEV,name,106
+2025,4,Diesel PHEV,code,42
+2025,4,Hybrid (Diesel),approval,67
+2025,4,Hybrid (Diesel),co2,4
+2025,4,Hybrid (Diesel),code,919
+2025,4,Hybrid (Petrol),approval,2587
+2025,4,Hybrid (Petrol),co2,37
+2025,4,Hybrid (Petrol),code,3200
+2025,4,Hybrid (plug-in unknown),unknown,23
+2025,4,PHEV,approval,23
+2025,4,PHEV,co2,3
+2025,4,PHEV,code,1347
+2025,4,PHEV,electric,444
+2025,4,PHEV,name,82
+2025,4,PHEV,rex,15
+2025,5,Diesel PHEV,code,51
+2025,5,Hybrid (Diesel),approval,54
+2025,5,Hybrid (Diesel),co2,4
+2025,5,Hybrid (Diesel),code,893
+2025,5,Hybrid (Petrol),approval,2857
+2025,5,Hybrid (Petrol),co2,52
+2025,5,Hybrid (Petrol),code,3353
+2025,5,Hybrid (plug-in unknown),unknown,24
+2025,5,PHEV,approval,26
+2025,5,PHEV,co2,4
+2025,5,PHEV,code,1669
+2025,5,PHEV,electric,453
+2025,5,PHEV,name,75
+2025,5,PHEV,rex,15
+2025,6,Diesel PHEV,code,63
+2025,6,Hybrid (Diesel),approval,52
+2025,6,Hybrid (Diesel),co2,4
+2025,6,Hybrid (Diesel),code,924
+2025,6,Hybrid (Petrol),approval,3385
+2025,6,Hybrid (Petrol),co2,29
+2025,6,Hybrid (Petrol),code,3819
+2025,6,Hybrid (plug-in unknown),unknown,23
+2025,6,PHEV,approval,34
+2025,6,PHEV,co2,1
+2025,6,PHEV,code,1820
+2025,6,PHEV,electric,503
+2025,6,PHEV,name,47
+2025,6,PHEV,rex,17
+2025,7,Diesel PHEV,code,44
+2025,7,Hybrid (Diesel),approval,31
+2025,7,Hybrid (Diesel),co2,5
+2025,7,Hybrid (Diesel),code,737
+2025,7,Hybrid (Petrol),approval,2594
+2025,7,Hybrid (Petrol),co2,37
+2025,7,Hybrid (Petrol),code,3108
+2025,7,Hybrid (plug-in unknown),unknown,20
+2025,7,PHEV,approval,21
+2025,7,PHEV,co2,5
+2025,7,PHEV,code,1555
+2025,7,PHEV,electric,600
+2025,7,PHEV,name,49
+2025,7,PHEV,rex,32
+2025,8,Diesel PHEV,code,48
+2025,8,Hybrid (Diesel),approval,34
+2025,8,Hybrid (Diesel),co2,5
+2025,8,Hybrid (Diesel),code,726
+2025,8,Hybrid (Petrol),approval,2343
+2025,8,Hybrid (Petrol),co2,17
+2025,8,Hybrid (Petrol),code,2724
+2025,8,Hybrid (plug-in unknown),unknown,29
+2025,8,PHEV,approval,13
+2025,8,PHEV,co2,1
+2025,8,PHEV,code,1402
+2025,8,PHEV,electric,511
+2025,8,PHEV,name,7
+2025,8,PHEV,rex,31
+2025,9,Diesel PHEV,co2,1
+2025,9,Diesel PHEV,code,51
+2025,9,Hybrid (Diesel),approval,25
+2025,9,Hybrid (Diesel),co2,3
+2025,9,Hybrid (Diesel),code,808
+2025,9,Hybrid (Petrol),approval,2784
+2025,9,Hybrid (Petrol),co2,32
+2025,9,Hybrid (Petrol),code,3092
+2025,9,Hybrid (plug-in unknown),unknown,41
+2025,9,PHEV,approval,6
+2025,9,PHEV,co2,6
+2025,9,PHEV,code,1695
+2025,9,PHEV,electric,758
+2025,9,PHEV,name,9
+2025,9,PHEV,rex,28
+2025,10,Diesel PHEV,code,36
+2025,10,Hybrid (Diesel),approval,26
+2025,10,Hybrid (Diesel),code,754
+2025,10,Hybrid (Petrol),approval,2688
+2025,10,Hybrid (Petrol),co2,28
+2025,10,Hybrid (Petrol),code,2891
+2025,10,Hybrid (plug-in unknown),unknown,42
+2025,10,PHEV,approval,11
+2025,10,PHEV,co2,4
+2025,10,PHEV,code,1695
+2025,10,PHEV,electric,542
+2025,10,PHEV,name,46
+2025,10,PHEV,rex,40
+2025,11,Diesel PHEV,code,44
+2025,11,Hybrid (Diesel),approval,28
+2025,11,Hybrid (Diesel),co2,1
+2025,11,Hybrid (Diesel),code,737
+2025,11,Hybrid (Petrol),approval,2932
+2025,11,Hybrid (Petrol),co2,18
+2025,11,Hybrid (Petrol),code,2976
+2025,11,Hybrid (plug-in unknown),unknown,28
+2025,11,PHEV,approval,3
+2025,11,PHEV,co2,4
+2025,11,PHEV,code,1572
+2025,11,PHEV,electric,592
+2025,11,PHEV,name,13
+2025,11,PHEV,rex,32
+2025,12,Diesel PHEV,code,59
+2025,12,Hybrid (Diesel),approval,49
+2025,12,Hybrid (Diesel),code,1028
+2025,12,Hybrid (Petrol),approval,3125
+2025,12,Hybrid (Petrol),co2,25
+2025,12,Hybrid (Petrol),code,3747
+2025,12,Hybrid (plug-in unknown),unknown,21
+2025,12,PHEV,approval,6
+2025,12,PHEV,co2,1
+2025,12,PHEV,code,2098
+2025,12,PHEV,electric,779
+2025,12,PHEV,name,8
+2025,12,PHEV,rex,17
+2026,1,Diesel PHEV,code,31
+2026,1,Hybrid (Diesel),approval,45
+2026,1,Hybrid (Diesel),co2,5
+2026,1,Hybrid (Diesel),code,734
+2026,1,Hybrid (Petrol),approval,2250
+2026,1,Hybrid (Petrol),co2,27
+2026,1,Hybrid (Petrol),code,2490
+2026,1,Hybrid (plug-in unknown),unknown,16
+2026,1,PHEV,co2,6
+2026,1,PHEV,code,1206
+2026,1,PHEV,electric,464
+2026,1,PHEV,name,6
+2026,1,PHEV,rex,17
+2026,2,Diesel PHEV,code,51
+2026,2,Hybrid (Diesel),approval,47
+2026,2,Hybrid (Diesel),co2,3
+2026,2,Hybrid (Diesel),code,649
+2026,2,Hybrid (Petrol),approval,2318
+2026,2,Hybrid (Petrol),co2,17
+2026,2,Hybrid (Petrol),code,2952
+2026,2,Hybrid (plug-in unknown),unknown,22
+2026,2,PHEV,co2,3
+2026,2,PHEV,code,1290
+2026,2,PHEV,electric,476
+2026,2,PHEV,name,3
+2026,2,PHEV,rex,23
+2026,3,Diesel PHEV,code,51
+2026,3,Hybrid (Diesel),approval,55
+2026,3,Hybrid (Diesel),co2,3
+2026,3,Hybrid (Diesel),code,980
+2026,3,Hybrid (Petrol),approval,3003
+2026,3,Hybrid (Petrol),co2,29
+2026,3,Hybrid (Petrol),code,4806
+2026,3,Hybrid (plug-in unknown),unknown,14
+2026,3,PHEV,co2,3
+2026,3,PHEV,code,1957
+2026,3,PHEV,electric,867
+2026,3,PHEV,name,11
+2026,3,PHEV,rex,16
+2026,4,Diesel PHEV,code,44
+2026,4,Hybrid (Diesel),approval,55
+2026,4,Hybrid (Diesel),co2,1
+2026,4,Hybrid (Diesel),code,670
+2026,4,Hybrid (Petrol),approval,2047
+2026,4,Hybrid (Petrol),co2,25
+2026,4,Hybrid (Petrol),code,3782
+2026,4,Hybrid (plug-in unknown),unknown,18
+2026,4,PHEV,co2,2
+2026,4,PHEV,code,1549
+2026,4,PHEV,electric,662
+2026,4,PHEV,name,5
+2026,4,PHEV,rex,27
+2026,5,Diesel PHEV,code,52
+2026,5,Hybrid (Diesel),approval,65
+2026,5,Hybrid (Diesel),co2,2
+2026,5,Hybrid (Diesel),code,784
+2026,5,Hybrid (Petrol),approval,2111
+2026,5,Hybrid (Petrol),co2,26
+2026,5,Hybrid (Petrol),code,3821
+2026,5,Hybrid (plug-in unknown),unknown,22
+2026,5,PHEV,code,1637
+2026,5,PHEV,electric,575
+2026,5,PHEV,name,7
+2026,5,PHEV,rex,41
+2026,6,Diesel PHEV,code,95
+2026,6,Diesel PHEV,electric,1
+2026,6,Hybrid (Diesel),approval,41
+2026,6,Hybrid (Diesel),co2,1
+2026,6,Hybrid (Diesel),code,1030
+2026,6,Hybrid (Petrol),approval,2506
+2026,6,Hybrid (Petrol),co2,44
+2026,6,Hybrid (Petrol),code,5087
+2026,6,Hybrid (plug-in unknown),unknown,40
+2026,6,PHEV,code,2274
+2026,6,PHEV,electric,926
+2026,6,PHEV,name,21
+2026,6,PHEV,rex,97
+2026,7,Diesel PHEV,code,92
+2026,7,Hybrid (Diesel),approval,47
+2026,7,Hybrid (Diesel),co2,2
+2026,7,Hybrid (Diesel),code,692
+2026,7,Hybrid (Petrol),approval,1739
+2026,7,Hybrid (Petrol),co2,41
+2026,7,Hybrid (Petrol),code,4316
+2026,7,Hybrid (plug-in unknown),unknown,15
+2026,7,PHEV,co2,3
+2026,7,PHEV,code,1779
+2026,7,PHEV,electric,672
+2026,7,PHEV,name,16
+2026,7,PHEV,rex,62
+2026,8,Diesel PHEV,code,75
+2026,8,Hybrid (Diesel),approval,36
+2026,8,Hybrid (Diesel),co2,3
+2026,8,Hybrid (Diesel),code,559
+2026,8,Hybrid (Petrol),approval,1417
+2026,8,Hybrid (Petrol),co2,39
+2026,8,Hybrid (Petrol),code,3873
+2026,8,Hybrid (plug-in unknown),unknown,26
+2026,8,PHEV,co2,2
+2026,8,PHEV,code,1235
+2026,8,PHEV,electric,589
+2026,8,PHEV,name,13
+2026,8,PHEV,rex,44
+2026,9,Diesel PHEV,code,40
+2026,9,Hybrid (Diesel),approval,36
+2026,9,Hybrid (Diesel),co2,2
+2026,9,Hybrid (Diesel),code,889
+2026,9,Hybrid (Petrol),approval,1816
+2026,9,Hybrid (Petrol),co2,41
+2026,9,Hybrid (Petrol),code,4325
+2026,9,Hybrid (plug-in unknown),unknown,52
+2026,9,PHEV,approval,1
+2026,9,PHEV,co2,4
+2026,9,PHEV,code,1613
+2026,9,PHEV,electric,658
+2026,9,PHEV,name,8
+2026,9,PHEV,rex,55
+2026,10,Diesel PHEV,code,18
+2026,10,Hybrid (Diesel),approval,43
+2026,10,Hybrid (Diesel),co2,2
+2026,10,Hybrid (Diesel),code,517
+2026,10,Hybrid (Petrol),approval,1742
+2026,10,Hybrid (Petrol),co2,39
+2026,10,Hybrid (Petrol),code,3844
+2026,10,Hybrid (plug-in unknown),unknown,34
+2026,10,PHEV,co2,1
+2026,10,PHEV,code,1426
+2026,10,PHEV,electric,830
+2026,10,PHEV,name,13
+2026,10,PHEV,rex,60
+2026,11,Diesel PHEV,code,24
+2026,11,Hybrid (Diesel),approval,29
+2026,11,Hybrid (Diesel),co2,6
+2026,11,Hybrid (Diesel),code,564
+2026,11,Hybrid (Petrol),approval,1664
+2026,11,Hybrid (Petrol),co2,36
+2026,11,Hybrid (Petrol),code,4552
+2026,11,Hybrid (plug-in unknown),unknown,36
+2026,11,PHEV,co2,1
+2026,11,PHEV,code,1519
+2026,11,PHEV,electric,1017
+2026,11,PHEV,name,52
+2026,11,PHEV,rex,41

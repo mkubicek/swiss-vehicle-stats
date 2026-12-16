@@ -1,0 +1,101 @@
+{
+  "month": "2026-11",
+  "scope": "Switzerland and Liechtenstein",
+  "data_date": "2026-12-16",
+  "total": 20905,
+  "yoy": 0.06674490993519416,
+  "measures": {
+    "bev": {
+      "label": "Fully electric (BEV)",
+      "members": [
+        "BEV"
+      ],
+      "count": 7283,
+      "share": 0.34838555369528823
+    },
+    "plugin": {
+      "label": "Plug-in (BEV + PHEV)",
+      "members": [
+        "BEV",
+        "Diesel PHEV",
+        "PHEV"
+      ],
+      "count": 9937,
+      "share": 0.47534082755321694,
+      "upper": 0.47706290361157616
+    },
+    "ev_broad": {
+      "label": "Plug-in and hydrogen",
+      "members": [
+        "BEV",
+        "Diesel PHEV",
+        "Hydrogen",
+        "PHEV"
+      ],
+      "count": 9937,
+      "share": 0.47534082755321694
+    }
+  },
+  "trend": [
+    {
+      "month": "2025-12",
+      "total": 26245,
+      "prior": 24972
+    },
+    {
+      "month": "2026-01",
+      "total": 14130,
+      "prior": 14975
+    },
+    {
+      "month": "2026-02",
+      "total": 15726,
+      "prior": 16270
+    },
+    {
+      "month": "2026-03",
+      "total": 23258,
+      "prior": 21820
+    },
+    {
+      "month": "2026-04",
+      "total": 18546,
+      "prior": 18599
+    },
+    {
+      "month": "2026-05",
+      "total": 19798,
+      "prior": 20021
+    },
+    {
+      "month": "2026-06",
+      "total": 25475,
+      "prior": 22634
+    },
+    {
+      "month": "2026-07",
+      "total": 18809,
+      "prior": 18425
+    },
+    {
+      "month": "2026-08",
+      "total": 16096,
+      "prior": 16166
+    },
+    {
+      "month": "2026-09",
+      "total": 21955,
+      "prior": 19970
+    },
+    {
+      "month": "2026-10",
+      "total": 19046,
+      "prior": 18539
+    },
+    {
+      "month": "2026-11",
+      "total": 20905,
+      "prior": 19597
+    }
+  ]
+}

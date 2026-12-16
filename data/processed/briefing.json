@@ -1,0 +1,345 @@
+{
+  "month": "2026-11",
+  "label": "November 2026",
+  "scope": "Switzerland and Liechtenstein",
+  "data_date": "2026-12-16",
+  "total": 20905,
+  "yoy": 0.06674490993519416,
+  "measures": {
+    "bev": {
+      "label": "Fully electric (BEV)",
+      "members": [
+        "BEV"
+      ],
+      "count": 7283,
+      "share": 0.34838555369528823
+    },
+    "plugin": {
+      "label": "Plug-in (BEV + PHEV)",
+      "members": [
+        "BEV",
+        "Diesel PHEV",
+        "PHEV"
+      ],
+      "count": 9937,
+      "share": 0.47534082755321694,
+      "upper": 0.47706290361157616
+    },
+    "ev_broad": {
+      "label": "Plug-in and hydrogen",
+      "members": [
+        "BEV",
+        "Diesel PHEV",
+        "Hydrogen",
+        "PHEV"
+      ],
+      "count": 9937,
+      "share": 0.47534082755321694
+    }
+  },
+  "sentences": [
+    "Switzerland and Liechtenstein registered 20,905 new passenger cars in November 2026. The market grew by 6.7% compared with November 2025.",
+    "Fully electric cars (BEVs) recorded the largest gain, up 2,509. Petrol cars recorded the largest decline, down 1,509.",
+    "Fully electric cars (BEV) accounted for 34.8% (+10.5 percentage points) of registrations. Plug-ins (BEVs and plug-in hybrids, including range extenders) accounted for 47.5% (+11.6 percentage points). Counting all 36 unresolved hybrids as plug-ins would raise that share to 47.7%.",
+    "VW led with 2,220 registrations, as in November 2025.",
+    "BYD recorded the largest gain, up 799. Skoda recorded the largest decline, down 700.",
+    "Year-to-date registrations reached 213,744, compared with 207,016 a year earlier (+3.2%)."
+  ],
+  "monthly": [
+    {
+      "brand": "VW",
+      "count": 2220,
+      "rank": 1,
+      "tied": false,
+      "share": 0.10619469026548672,
+      "previous": 1
+    },
+    {
+      "brand": "Mercedes-Benz",
+      "count": 1813,
+      "rank": 2,
+      "tied": false,
+      "share": 0.08672566371681416,
+      "previous": 3
+    },
+    {
+      "brand": "Skoda",
+      "count": 1744,
+      "rank": 3,
+      "tied": false,
+      "share": 0.08342501793829228,
+      "previous": 2
+    },
+    {
+      "brand": "Audi",
+      "count": 1504,
+      "rank": 4,
+      "tied": false,
+      "share": 0.07194451088256398,
+      "previous": 5
+    },
+    {
+      "brand": "BMW",
+      "count": 1412,
+      "rank": 5,
+      "tied": false,
+      "share": 0.0675436498445348,
+      "previous": 4
+    },
+    {
+      "brand": "Toyota",
+      "count": 1091,
+      "rank": 6,
+      "tied": false,
+      "share": 0.05218847165749821,
+      "previous": 6
+    },
+    {
+      "brand": "BYD",
+      "count": 934,
+      "rank": 7,
+      "tied": false,
+      "share": 0.04467830662520928,
+      "previous": 27
+    },
+    {
+      "brand": "Renault",
+      "count": 855,
+      "rank": 8,
+      "tied": false,
+      "share": 0.04089930638603205,
+      "previous": 9
+    },
+    {
+      "brand": "Volvo",
+      "count": 786,
+      "rank": 9,
+      "tied": false,
+      "share": 0.037598660607510166,
+      "previous": 11
+    },
+    {
+      "brand": "Hyundai",
+      "count": 747,
+      "rank": 10,
+      "tied": false,
+      "share": 0.03573307821095432,
+      "previous": 8
+    }
+  ],
+  "ytd": [
+    {
+      "brand": "VW",
+      "count": 23017,
+      "rank": 1,
+      "tied": false,
+      "share": 0.10768489407889813,
+      "previous": 1
+    },
+    {
+      "brand": "Skoda",
+      "count": 19795,
+      "rank": 2,
+      "tied": false,
+      "share": 0.09261078673553409,
+      "previous": 2
+    },
+    {
+      "brand": "Mercedes-Benz",
+      "count": 17342,
+      "rank": 3,
+      "tied": false,
+      "share": 0.08113444120068868,
+      "previous": 4
+    },
+    {
+      "brand": "BMW",
+      "count": 16846,
+      "rank": 4,
+      "tied": false,
+      "share": 0.07881390822666368,
+      "previous": 3
+    },
+    {
+      "brand": "Audi",
+      "count": 14309,
+      "rank": 5,
+      "tied": false,
+      "share": 0.06694456920428175,
+      "previous": 5
+    },
+    {
+      "brand": "Toyota",
+      "count": 12219,
+      "rank": 6,
+      "tied": false,
+      "share": 0.05716651695486189,
+      "previous": 6
+    },
+    {
+      "brand": "Volvo",
+      "count": 8023,
+      "rank": 7,
+      "tied": false,
+      "share": 0.037535556553634254,
+      "previous": 10
+    },
+    {
+      "brand": "Renault",
+      "count": 7691,
+      "rank": 8,
+      "tied": false,
+      "share": 0.03598229657908526,
+      "previous": 8
+    },
+    {
+      "brand": "Dacia",
+      "count": 6891,
+      "rank": 9,
+      "tied": false,
+      "share": 0.032239501459690095,
+      "previous": 9
+    },
+    {
+      "brand": "Hyundai",
+      "count": 6455,
+      "rank": 10,
+      "tied": false,
+      "share": 0.03019967811961973,
+      "previous": 7
+    }
+  ],
+  "fuels": [
+    {
+      "fuel": "BEV",
+      "count": 7283,
+      "share": 0.34838555369528823,
+      "delta": 2509,
+      "yoy": 0.5255550900712191
+    },
+    {
+      "fuel": "PHEV",
+      "count": 2630,
+      "share": 0.1258072231523559,
+      "delta": 414,
+      "yoy": 0.18682310469314078
+    },
+    {
+      "fuel": "Diesel PHEV",
+      "count": 24,
+      "share": 0.0011480507055728294,
+      "delta": -20,
+      "yoy": -0.45454545454545453
+    },
+    {
+      "fuel": "Hybrid (Petrol)",
+      "count": 6252,
+      "share": 0.29906720880172205,
+      "delta": 326,
+      "yoy": 0.0550118123523456
+    },
+    {
+      "fuel": "Hybrid (Diesel)",
+      "count": 599,
+      "share": 0.028653432193255203,
+      "delta": -167,
+      "yoy": -0.21801566579634465
+    },
+    {
+      "fuel": "Hybrid (plug-in unknown)",
+      "count": 36,
+      "share": 0.0017220760583592442,
+      "delta": 8,
+      "yoy": 0.2857142857142857
+    },
+    {
+      "fuel": "Petrol",
+      "count": 3112,
+      "share": 0.14886390815594355,
+      "delta": -1509,
+      "yoy": -0.32655269422202987
+    },
+    {
+      "fuel": "Diesel",
+      "count": 967,
+      "share": 0.04625687634537192,
+      "delta": -255,
+      "yoy": -0.20867430441898527
+    },
+    {
+      "fuel": "Hydrogen",
+      "count": 0,
+      "share": 0.0,
+      "delta": 0,
+      "yoy": null
+    },
+    {
+      "fuel": "CNG",
+      "count": 0,
+      "share": 0.0,
+      "delta": 0,
+      "yoy": null
+    },
+    {
+      "fuel": "LPG",
+      "count": 2,
+      "share": 9.567089213106912e-05,
+      "delta": 2,
+      "yoy": null
+    },
+    {
+      "fuel": "Other",
+      "count": 0,
+      "share": 0.0,
+      "delta": 0,
+      "yoy": null
+    }
+  ],
+  "comparisons": [
+    "vs. October 2026 (MoM) | 19,046 | +1,859 (+9.8%)",
+    "vs. November 2025 (YoY) | 19,597 | +1,308 (+6.7%)"
+  ],
+  "research": [
+    "- China-owned BEV share (trailing 12 months): **20.5%** (+0.5pp MoM). Smart (Mercedes–Geely joint venture) accounts for a separate 1.4%.",
+    "- China-owned brands are the 3rd-largest BEV manufacturer bloc (**20.5%**), behind Volkswagen Group (27.5%) and European legacy (24.3%)",
+    "- PHEV share of China-branded registrations (trailing 12 months): **37%** (+1.5pp MoM)"
+  ],
+  "next": "December 2026",
+  "archive": [
+    "2026-10",
+    "2026-09",
+    "2026-08",
+    "2026-07",
+    "2026-06",
+    "2026-05",
+    "2026-04",
+    "2026-03",
+    "2026-02"
+  ],
+  "earlier": [
+    {
+      "month": "2026-10",
+      "total": 19046,
+      "yoy": 0.02734775338475646,
+      "bev": 0.3497847317021947
+    },
+    {
+      "month": "2026-09",
+      "total": 21955,
+      "yoy": 0.09939909864797196,
+      "bev": 0.35686631746754727
+    },
+    {
+      "month": "2026-08",
+      "total": 16096,
+      "yoy": -0.004330075467029568,
+      "bev": 0.3018762425447316
+    },
+    {
+      "month": "2026-07",
+      "total": 18809,
+      "yoy": 0.02084124830393487,
+      "bev": 0.25801478015843476
+    }
+  ]
+}
